@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "fields": [
+    "emd_amount",
+    "turnover_threshold",
+    "min_experience_years",
+    "required_state",
+    "submission_deadline"
+  ],
+  "tenders": [
+    {
+      "id": "1.pdf",
+      "pdf": "1.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": null,
+        "turnover_threshold": null,
+        "min_experience_years": null,
+        "required_state": "Rajasthan",
+        "submission_deadline": null
+      },
+      "language": "en",
+      "issuing_authority": "S&T Department, Jodhpur Division, North Western Railway",
+      "evidence_pages": {
+        "emd_amount": "Not stated in provided document text",
+        "turnover_threshold": "Not stated in provided document text",
+        "min_experience_years": "Page 2: must have at least three years driving experience. (driver experience only; firm experience not stated)",
+        "required_state": "Page 2: Vehicles should have a Road permit over the state of Rajasthan & Gujarat."
+      },
+      "notes": "Scope of work is for hiring 2 MUVs for 24 months under JE/SIG/JSM (JSM) and SSE/SIG/PLCJ (PLCJ) in the JU division (Rajasthan), with road permit required for Rajasthan and Gujarat. EMD, turnover threshold, MSE exemption, and submission deadline are not stated in the excerpt; clause 12 specifies at least 3 years driving experience for the driver."
+    },
+    {
+      "id": "2.pdf",
+      "pdf": "2.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": null,
+        "turnover_threshold": null,
+        "min_experience_years": null,
+        "required_state": "Rajasthan",
+        "submission_deadline": null
+      },
+      "language": "en",
+      "issuing_authority": "S&T Department, Jodhpur Division, North Western Railway",
+      "evidence_pages": {
+        "emd_amount": "Not stated in provided document text",
+        "turnover_threshold": "Not stated in provided document text",
+        "min_experience_years": "Page 2: must have at least three years driving experience. (driver experience only; firm experience not stated)",
+        "required_state": "Page 2: Vehicles should have a Road permit over the state of Rajasthan & Gujarat."
+      },
+      "notes": "Scope of work is for hiring 2 MUVs for 24 months under SSE/SIG/JU (Jodhpur) and JE/SIG/GOTN (Gotan) in Rajasthan, with road permit required for Rajasthan and Gujarat. EMD, turnover threshold, MSE exemption, and submission deadline are not stated in the excerpt; clause 12 specifies at least 3 years driving experience for the driver."
+    },
+    {
+      "id": "3.pdf",
+      "pdf": "3.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": 31200,
+        "turnover_threshold": null,
+        "min_experience_years": null,
+        "required_state": "Uttar Pradesh",
+        "submission_deadline": null
+      },
+      "language": "hi",
+      "issuing_authority": "Assistant Inspector General of Registration, Baghpat",
+      "evidence_pages": {
+        "emd_amount": "Page 1: निविदादाता को सहायक महानिरिक्षक निबंधन, बागपत के पक्ष में रु.31200/- की एफ डी आर बंधक रखनी अनिवार्य होगी।",
+        "turnover_threshold": "Not stated in provided document text",
+        "min_experience_years": "Page 2: उसे कम से कम 4 साल ड्राइविग अनुभव हो। (driver experience only; tenderer experience not stated)",
+        "required_state": "Page 1: परिवहन अनुभाग-2 उत्तर प्रदेश शासन द्वारा निर्गत शासनादेश..."
+      },
+      "notes": "EMD is required as FDR of INR 31200 in favour of Assistant Inspector General of Registration, Baghpat, with MSME exemption applicable as per rules. Turnover threshold and submission deadline are not mentioned; clause 18 specifies at least 4 years driving experience for the driver rather than firm experience. Hire period is 2026-12-01 to 2027-08-31."
+    },
+    {
+      "id": "4.pdf",
+      "pdf": "4.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": 903562,
+        "turnover_threshold": 13553432,
+        "min_experience_years": null,
+        "required_state": "Uttarakhand",
+        "submission_deadline": null
+      },
+      "language": "hi+en",
+      "issuing_authority": "THDC India Limited",
+      "evidence_pages": {
+        "emd_amount": "Page 3: Estimated Cost ( ) including all taxes & duties: 9,03,56,212.80 | EMD (%): 1% of estimated amount",
+        "turnover_threshold": "Page 3: Average annual financial turnover during last 3 years, ending 31st March 2022 should be at least 15% of estimated cost.",
+        "min_experience_years": "Page 3: Experience of having successfully completed similar works individually costing not less than as stated below during last 7 years ending 31st Oct 2022...",
+        "required_state": "Page 4: The office of the bidder must be located in Garhwal Region, Uttarakhand."
+      },
+      "notes": "EMD is 1% of estimated cost 9,03,56,212.80 (= 903562.128, rounded to exact integer 903562). Turnover threshold (15% of estimated cost = 13553431.92, rounded to 13553432) is specified as average annual financial turnover during last 3 years ending 31st March 2022 for individual bidders (45% sum for JV; 25% relaxation for MSEs/startups). MSE/Startup EMD exemption and 25% turnover/experience relaxation are provided subject to conditions. Bidder office must be in Garhwal Region, Uttarakhand; submission deadline is not stated in the PDF."
+    },
+    {
+      "id": "5.pdf",
+      "pdf": "5.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": 22643,
+        "turnover_threshold": 679301,
+        "min_experience_years": null,
+        "required_state": "Uttarakhand",
+        "submission_deadline": null
+      },
+      "language": "hi+en",
+      "issuing_authority": "THDC India Limited",
+      "evidence_pages": {
+        "emd_amount": "Page 3: Estimated Cost ( ) including all taxes & duties: 22,64,335.50 Including GST @5% under the RCM) | EMD (%): 1% of estimated amount",
+        "turnover_threshold": "Page 3: Average annual financial turnover during last 3 years, ending 31 st March 2023 should be at least 30% of estimated cost.",
+        "min_experience_years": "Page 3: Experience of having successfully completed similar works individually costing not less than as stated below during last 7 years ending 31 st OCT 2023...",
+        "required_state": "Page 1: THDC INDIA LTD. ... THDCIL, Rishikesh-249201, Uttrakhand"
+      },
+      "notes": "EMD is 1% of estimated cost 22,64,335.50 (= 22643.355, rounded to exact integer 22643). Turnover threshold (30% of estimated cost = 679300.65, rounded to 679301) is specified as average annual financial turnover during last 3 years ending 31st March 2023 (relaxed by 25% for MSEs/startups). MSE/Startup EMD exemption and 25% turnover/experience relaxation are provided subject to conditions. Project site is Tehri (Uttarakhand); submission deadline is not stated in the PDF."
+    },
+    {
+      "id": "6.pdf",
+      "pdf": "6.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": 12617,
+        "turnover_threshold": 378513,
+        "min_experience_years": null,
+        "required_state": "Uttarakhand",
+        "submission_deadline": null
+      },
+      "language": "hi+en",
+      "issuing_authority": "THDC India Limited",
+      "evidence_pages": {
+        "emd_amount": "Page 3: Estimated Cost ( ) including all taxes & duties: 1261708.35 (including GST @5% under the RCM) | EMD (%): 1% of estimated amount",
+        "turnover_threshold": "Page 3: Average annual financial turnover during last 3 years, ending 31 st March 2023 should be at least 30% of estimated cost.",
+        "min_experience_years": "Page 3: Experience of having successfully completed similar works individually costing not less than as stated below during last 7 years ending 30th Sep 2023...",
+        "required_state": "Page 1: THDC INDIA LTD. ... THDCIL, Rishikesh-249201, Uttrakhand"
+      },
+      "notes": "EMD is 1% of estimated cost 1261708.35 (= 12617.0835, rounded to exact integer 12617). Turnover threshold (30% of estimated cost = 378512.505, rounded to 378513) is specified as average annual financial turnover during last 3 years ending 31st March 2023 (relaxed by 25% for MSEs/startups). MSE/Startup EMD exemption and 25% turnover/experience relaxation are provided subject to conditions. Project site is Tehri (Uttarakhand); submission deadline is not stated in the PDF."
+    },
+    {
+      "id": "7.pdf",
+      "pdf": "7.pdf",
+      "document_type": "scanned",
+      "ground_truth": {
+        "emd_amount": 140000,
+        "turnover_threshold": 4000000,
+        "min_experience_years": 2,
+        "required_state": "Uttarakhand",
+        "submission_deadline": "2023-11-10T14:00"
+      },
+      "language": "hi",
+      "issuing_authority": "Office of Chief Medical Officer (CMO), Tehri Garhwal (RBSK Programme / NHM)",
+      "evidence_pages": {
+        "emd_amount": "FDR of INR 1,40,000.00 pledged to CMO Tehri Garhwal",
+        "turnover_threshold": "Average annual turnover of INR 40,00,000 (40.00 lakh) or more over FY 2020-21 to 2022-23",
+        "min_experience_years": "Minimum 2 years experience in supplying hired vehicles",
+        "required_state": "Uttarakhand RTO registered vehicles; CMO Tehri Garhwal"
+      },
+      "notes": "Supply of 13 hired Maxi Cab diesel vehicles for 12 months; tender fee INR 1000 + 18% GST."
+    },
+    {
+      "id": "8.pdf",
+      "pdf": "8.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": 29189,
+        "turnover_threshold": null,
+        "min_experience_years": null,
+        "required_state": "Uttarakhand",
+        "submission_deadline": null
+      },
+      "language": "hi+en",
+      "issuing_authority": "THDC India Limited (Tehri, Uttarakhand)",
+      "evidence_pages": {
+        "emd_amount": "Estimated cost INR 14,59,457; EMD INR 29,189",
+        "turnover_threshold": "Not explicitly quantified in NIT/Section III",
+        "min_experience_years": "Experience in completing works of similar nature as per THDCIL rules",
+        "required_state": "Koteshwar HEP, Tehri, Uttarakhand"
+      },
+      "notes": "Hiring of TATA Winger A/C Type B ambulance for 12 months; 25% turnover/experience relaxation for Udyam MSEs and startups."
+    },
+    {
+      "id": "9.pdf",
+      "pdf": "9.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": 115425,
+        "turnover_threshold": 2198579,
+        "min_experience_years": 1,
+        "required_state": "Uttarakhand",
+        "submission_deadline": null
+      },
+      "language": "hi+en",
+      "issuing_authority": "THDC India Limited (Tehri / Rishikesh, Uttarakhand)",
+      "evidence_pages": {
+        "emd_amount": "EMD INR 1,15,425 on estimated cost INR 57,71,269.35",
+        "turnover_threshold": "40% of base estimated cost INR 54,96,447.00 = INR 21,98,579 average annual turnover",
+        "min_experience_years": "Completed similar work providing hired buses for minimum 1 year in last 7 years",
+        "required_state": "Tehri Project, Uttarakhand"
+      },
+      "notes": "Hiring of private bus for CISF personnel in 3 shifts; 25% turnover/experience relaxation for Udyam MSEs and startups."
+    },
+    {
+      "id": "10.pdf",
+      "pdf": "10.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": null,
+        "turnover_threshold": null,
+        "min_experience_years": null,
+        "required_state": "Uttarakhand",
+        "submission_deadline": "2026-09-29"
+      },
+      "language": "en",
+      "issuing_authority": "Office of the Superintending Engineer, 8th Circle, P.W.D., New Tehri, Uttarakhand",
+      "evidence_pages": {
+        "emd_amount": "Not stated in RFP shortlist notice",
+        "turnover_threshold": "Not stated in RFP shortlist notice",
+        "min_experience_years": "07 consultants/JVs shortlisted post-EOI evaluation on 15.09.2026",
+        "required_state": "Project site along Tehri Dam Reservoir, New Tehri, Uttarakhand"
+      },
+      "notes": "QCBS RFP notice for DPR of new long bridges along Tehri Dam Reservoir; corrigendum extended upload date from 2026-09-25 to 2026-09-29."
+    },
+    {
+      "id": "11.pdf",
+      "pdf": "11.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": 5468000,
+        "turnover_threshold": 410070000,
+        "min_experience_years": 7,
+        "required_state": "Uttarakhand",
+        "submission_deadline": "2026-12-09T17:00"
+      },
+      "language": "en",
+      "issuing_authority": "Uttarakhand Power Corporation Ltd. (UPCL), Dehradun",
+      "evidence_pages": {
+        "emd_amount": "EMD 54.68 LAKH (5,468,000)",
+        "turnover_threshold": "MAAT of at least Rs. 41.007 Crore across FY 2023-24 to FY 2025-26",
+        "min_experience_years": "In existence in India for last 7 years; two >= Rs. 2 Crore utility assignments",
+        "required_state": "Dehradun, Uttarakhand"
+      },
+      "notes": "Tender CCP-II/22/2026-2027 for Cloud-based AI/ML Load Forecasting & EPM Solution; estimated cost 27.338 Crore."
+    },
+    {
+      "id": "12.pdf",
+      "pdf": "12.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": null,
+        "turnover_threshold": null,
+        "min_experience_years": null,
+        "required_state": "Uttarakhand",
+        "submission_deadline": null
+      },
+      "language": "en",
+      "issuing_authority": "Office of Chief Electoral Officer, Uttarakhand",
+      "evidence_pages": {
+        "emd_amount": "Not stated in newspaper NIB notice",
+        "turnover_threshold": "Not stated in newspaper NIB notice",
+        "min_experience_years": "Not stated in newspaper NIB notice",
+        "required_state": "Assembly General Elections-2027 in Uttarakhand"
+      },
+      "notes": "Short NIB notice for IP-based webcams and GPS/GPRS vehicle tracking published on uktenders.gov.in."
+    },
+    {
+      "id": "13.pdf",
+      "pdf": "13.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": 125000,
+        "turnover_threshold": null,
+        "min_experience_years": null,
+        "required_state": "Uttarakhand",
+        "submission_deadline": "2026-10-26T15:30"
+      },
+      "language": "hi+en",
+      "issuing_authority": "Office of Chief Electoral Officer, Uttarakhand",
+      "evidence_pages": {
+        "emd_amount": "Earnest Money Deposit/Bid Security Rs. 1,25,000/- By BG/FDR/TDR",
+        "turnover_threshold": "Not stated in notice",
+        "min_experience_years": "GST-registered experienced and reputed firms (no specific year count stated)",
+        "required_state": "Office of Chief Electoral Officer, Dehradun, Uttarakhand"
+      },
+      "notes": "Bilingual e-Tender for stationery and consumables; tender fee Rs. 2000."
+    },
+    {
+      "id": "15.pdf",
+      "pdf": "15.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": null,
+        "turnover_threshold": null,
+        "min_experience_years": null,
+        "required_state": "Uttarakhand",
+        "submission_deadline": "2026-12-01T11:00"
+      },
+      "language": "en",
+      "issuing_authority": "Strengthening of Public Financial Management (SPFM) Project, Finance Department, Govt. of Uttarakhand",
+      "evidence_pages": {
+        "emd_amount": "Not stated in RFQ notice",
+        "turnover_threshold": "Not stated in RFQ notice",
+        "min_experience_years": "Not stated in RFQ notice",
+        "required_state": "PMU SPFM, Dehradun, Uttarakhand"
+      },
+      "notes": "World Bank assisted RFQ 393/01/RFQ/Goods/IT/SPFM/2026-27 for IT equipment (Laptops, AIO, Printers, Smart TV)."
+    },
+    {
+      "id": "16.pdf",
+      "pdf": "16.pdf",
+      "document_type": "digital",
+      "ground_truth": {
+        "emd_amount": null,
+        "turnover_threshold": null,
+        "min_experience_years": null,
+        "required_state": "Uttarakhand",
+        "submission_deadline": "2026-11-27T11:00"
+      },
+      "language": "en",
+      "issuing_authority": "Strengthening of Public Financial Management (SPFM) Project, Finance Department, Govt. of Uttarakhand",
+      "evidence_pages": {
+        "emd_amount": "Not stated in multi-package notice",
+        "turnover_threshold": "Not stated in multi-package notice",
+        "min_experience_years": "Not stated in multi-package notice",
+        "required_state": "Across Uttarakhand districts (Tehri Garhwal, Dehradun, etc.)"
+      },
+      "notes": "Multi-package procurement (3 Goods packages due 2026-11-27, 9 CA Audit/IVA Consultancy packages due 2026-11-30)."
+    }
+  ],
+  "annotation_template": {
+    "emd_amount": null,
+    "turnover_threshold": null,
+    "min_experience_years": null,
+    "required_state": null,
+    "submission_deadline": null
+  }
+}

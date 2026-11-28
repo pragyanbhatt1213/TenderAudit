@@ -1,0 +1,1175 @@
+{
+  "created_at": "2026-11-28T21:33:48.541306+00:00",
+  "ground_truth_path": "D:\\Program_FIles\\TenderExtractPro-main\\eval\\sample_ground_truth.json",
+  "pdf_directory": "D:\\Program_FIles\\TenderExtractPro-main\\eval\\pdfs",
+  "labeled_record_count": 15,
+  "selected_record_count": 15,
+  "selected_tender_ids": [
+    "1.pdf",
+    "2.pdf",
+    "3.pdf",
+    "4.pdf",
+    "5.pdf",
+    "6.pdf",
+    "7.pdf",
+    "8.pdf",
+    "9.pdf",
+    "10.pdf",
+    "11.pdf",
+    "12.pdf",
+    "13.pdf",
+    "15.pdf",
+    "16.pdf"
+  ],
+  "available_pdf_count": 15,
+  "configurations": [
+    {
+      "name": "qwen2.5-3b-local",
+      "status": "partial",
+      "sample_count": 12,
+      "field_accuracy": {
+        "emd_amount": {
+          "correct": 0,
+          "total": 9,
+          "accuracy": 0.0
+        },
+        "turnover_threshold": {
+          "correct": 0,
+          "total": 6,
+          "accuracy": 0.0
+        },
+        "min_experience_years": {
+          "correct": 0,
+          "total": 3,
+          "accuracy": 0.0
+        },
+        "required_state": {
+          "correct": 9,
+          "total": 12,
+          "accuracy": 0.75
+        },
+        "submission_deadline": {
+          "correct": 1,
+          "total": 4,
+          "accuracy": 0.25
+        }
+      },
+      "ocr_accuracy_split": {
+        "digital": {
+          "sample_count": 11,
+          "field_accuracy": {
+            "emd_amount": {
+              "correct": 0,
+              "total": 8,
+              "accuracy": 0.0
+            },
+            "turnover_threshold": {
+              "correct": 0,
+              "total": 5,
+              "accuracy": 0.0
+            },
+            "min_experience_years": {
+              "correct": 0,
+              "total": 2,
+              "accuracy": 0.0
+            },
+            "required_state": {
+              "correct": 8,
+              "total": 11,
+              "accuracy": 0.7272727272727273
+            },
+            "submission_deadline": {
+              "correct": 1,
+              "total": 3,
+              "accuracy": 0.3333333333333333
+            }
+          }
+        },
+        "scanned": {
+          "sample_count": 1,
+          "field_accuracy": {
+            "emd_amount": {
+              "correct": 0,
+              "total": 1,
+              "accuracy": 0.0
+            },
+            "turnover_threshold": {
+              "correct": 0,
+              "total": 1,
+              "accuracy": 0.0
+            },
+            "min_experience_years": {
+              "correct": 0,
+              "total": 1,
+              "accuracy": 0.0
+            },
+            "required_state": {
+              "correct": 1,
+              "total": 1,
+              "accuracy": 1.0
+            },
+            "submission_deadline": {
+              "correct": 0,
+              "total": 1,
+              "accuracy": 0.0
+            }
+          }
+        }
+      },
+      "end_to_end_latency_seconds": {
+        "samples": 12,
+        "p50_seconds": 98.30122864999976,
+        "p95_seconds": 128.00565421499994
+      },
+      "stage_latency_seconds": {
+        "ingestion_ocr": {
+          "samples": 12,
+          "p50_seconds": 1.3571137189865112,
+          "p95_seconds": 19.70358668565749
+        },
+        "chunking_retrieval": {
+          "samples": 12,
+          "p50_seconds": 7.998471260070801,
+          "p95_seconds": 57.87511320114135
+        },
+        "extraction": {
+          "samples": 12,
+          "p50_seconds": 73.39459562301636,
+          "p95_seconds": 97.18114428520202
+        },
+        "validation": {
+          "samples": 12,
+          "p50_seconds": 0.14023780822753906,
+          "p95_seconds": 2.30211408138275
+        }
+      },
+      "items": [
+        {
+          "tender_id": "1.pdf",
+          "pdf": "1.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 96.83772899999894,
+          "stage_latencies_seconds": {
+            "ingestion_ocr": 0.12514710426330566,
+            "chunking_retrieval": 7.958963632583618,
+            "extraction": 88.73631834983826,
+            "validation": 0.013935089111328125
+          },
+          "expected": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Rajasthan",
+            "submission_deadline": null
+          },
+          "prediction": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": [],
+            "submission_deadline": "NOT_FOUND"
+          }
+        },
+        {
+          "tender_id": "2.pdf",
+          "pdf": "2.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 89.07622990000164,
+          "stage_latencies_seconds": {
+            "ingestion_ocr": 0.013929367065429688,
+            "chunking_retrieval": 5.161461591720581,
+            "extraction": 83.88473129272461,
+            "validation": 0.011115789413452148
+          },
+          "expected": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Rajasthan",
+            "submission_deadline": null
+          },
+          "prediction": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": [],
+            "submission_deadline": "NOT_FOUND"
+          }
+        },
+        {
+          "tender_id": "3.pdf",
+          "pdf": "3.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 99.76472830000057,
+          "stage_latencies_seconds": {
+            "ingestion_ocr": 0.03312039375305176,
+            "chunking_retrieval": 8.037978887557983,
+            "extraction": 91.62254762649536,
+            "validation": 0.0669405460357666
+          },
+          "expected": {
+            "emd_amount": 31200,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttar Pradesh",
+            "submission_deadline": null
+          },
+          "prediction": {
+            "emd_amount": 28000,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": [
+              "Not explicitly mentioned, but likely related to the numbered facility #ñ31200@&"
+            ],
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "4.pdf",
+          "pdf": "4.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 108.0502121999998,
+          "stage_latencies_seconds": {
+            "ingestion_ocr": 1.7282497882843018,
+            "chunking_retrieval": 38.682419538497925,
+            "extraction": 67.34161067008972,
+            "validation": 0.2898087501525879
+          },
+          "expected": {
+            "emd_amount": 903562,
+            "turnover_threshold": 13553432,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": null
+          },
+          "prediction": {
+            "emd_amount": null,
+            "turnover_threshold": 0,
+            "min_experience_years": 5,
+            "required_state": [
+              "UTTARAKHAND",
+              "THDCIL Mechanical department"
+            ],
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "5.pdf",
+          "pdf": "5.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 87.2018831000023,
+          "stage_latencies_seconds": {
+            "ingestion_ocr": 0.9859776496887207,
+            "chunking_retrieval": 31.915041208267212,
+            "extraction": 54.07345771789551,
+            "validation": 0.21948456764221191
+          },
+          "expected": {
+            "emd_amount": 22643,
+            "turnover_threshold": 679301,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": null
+          },
+          "prediction": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": [
+              "Tehri project site"
+            ],
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "6.pdf",
+          "pdf": "6.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 88.62305870000273,
+          "stage_latencies_seconds": {
+            "ingestion_ocr": 0.9232864379882812,
+            "chunking_retrieval": 31.666715145111084,
+            "extraction": 55.80957651138306,
+            "validation": 0.21809720993041992
+          },
+          "expected": {
+            "emd_amount": 12617,
+            "turnover_threshold": 378513,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": null
+          },
+          "prediction": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": [
+              "Uttrakhand",
+              "Tehri project site"
+            ],
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "7.pdf",
+          "pdf": "7.pdf",
+          "document_type": "scanned",
+          "status": "completed",
+          "latency_seconds": 121.3312322999991,
+          "stage_latencies_seconds": {
+            "ingestion_ocr": 26.715271711349487,
+            "chunking_retrieval": 4.612862586975098,
+            "extraction": 89.92535662651062,
+            "validation": 0.07451868057250977
+          },
+          "expected": {
+            "emd_amount": 140000,
+            "turnover_threshold": 4000000,
+            "min_experience_years": 2,
+            "required_state": "Uttarakhand",
+            "submission_deadline": "2023-11-10T14:00"
+          },
+          "prediction": {
+            "emd_amount": 0,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": [
+              "Gadhwal"
+            ],
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "8.pdf",
+          "pdf": "8.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 136.163281000001,
+          "stage_latencies_seconds": {
+            "ingestion_ocr": 3.2362024784088135,
+            "chunking_retrieval": 60.00478911399841,
+            "extraction": 71.81568145751953,
+            "validation": 1.0898334980010986
+          },
+          "expected": {
+            "emd_amount": 29189,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": null
+          },
+          "prediction": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": [
+              "Uttarakhand",
+              "Bhagirathi Bhawan",
+              "Bhagirathi"
+            ],
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "9.pdf",
+          "pdf": "9.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 102.55453850000049,
+          "stage_latencies_seconds": {
+            "ingestion_ocr": 3.9721124172210693,
+            "chunking_retrieval": 56.13265109062195,
+            "extraction": 38.652607440948486,
+            "validation": 3.783790349960327
+          },
+          "expected": {
+            "emd_amount": 115425,
+            "turnover_threshold": 2198579,
+            "min_experience_years": 1,
+            "required_state": "Uttarakhand",
+            "submission_deadline": null
+          },
+          "prediction": {
+            "emd_amount": 0,
+            "turnover_threshold": null,
+            "min_experience_years": 0,
+            "required_state": [
+              "Uttarakhand",
+              "Uttarakhand",
+              "Bhagirathi Bhawan"
+            ],
+            "submission_deadline": "NOT_FOUND"
+          }
+        },
+        {
+          "tender_id": "10.pdf",
+          "pdf": "10.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "LLM output is missing required field(s): delivery_locations.",
+          "latency_seconds": 148.7054308000006,
+          "expected": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": "2026-09-29"
+          }
+        },
+        {
+          "tender_id": "11.pdf",
+          "pdf": "11.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 109.62627280000015,
+          "stage_latencies_seconds": {
+            "ingestion_ocr": 0.02169179916381836,
+            "chunking_retrieval": 5.4366090297698975,
+            "extraction": 103.9749846458435,
+            "validation": 0.18530058860778809
+          },
+          "expected": {
+            "emd_amount": 5468000,
+            "turnover_threshold": 410070000,
+            "min_experience_years": 7,
+            "required_state": "Uttarakhand",
+            "submission_deadline": "2026-12-09T17:00"
+          },
+          "prediction": {
+            "emd_amount": 546800,
+            "turnover_threshold": 4100700,
+            "min_experience_years": null,
+            "required_state": [
+              "Uttarakhand-UT"
+            ],
+            "submission_deadline": "09.12.2026 upto 17:00 Hrs."
+          }
+        },
+        {
+          "tender_id": "12.pdf",
+          "pdf": "12.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "LLM output is missing required field(s): delivery_locations.",
+          "latency_seconds": 111.28188729999965,
+          "expected": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "13.pdf",
+          "pdf": "13.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 66.6106792999999,
+          "stage_latencies_seconds": {
+            "ingestion_ocr": 2.8407344818115234,
+            "chunking_retrieval": 2.1223175525665283,
+            "extraction": 61.63222098350525,
+            "validation": 0.015625953674316406
+          },
+          "expected": {
+            "emd_amount": 125000,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": "2026-10-26T15:30"
+          },
+          "prediction": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": [
+              "Uttarakhand-UT"
+            ],
+            "submission_deadline": "06 October 2026 from 13:00 Hrs"
+          }
+        },
+        {
+          "tender_id": "15.pdf",
+          "pdf": "15.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "LLM output.delivery_locations[0].source is missing required field(s): exact_text, bbox.",
+          "latency_seconds": 137.28442089999953,
+          "expected": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": "2026-12-01T11:00"
+          }
+        },
+        {
+          "tender_id": "16.pdf",
+          "pdf": "16.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 91.17874070000107,
+          "stage_latencies_seconds": {
+            "ingestion_ocr": 13.966753482818604,
+            "chunking_retrieval": 2.141491413116455,
+            "extraction": 74.97350978851318,
+            "validation": 0.09517502784729004
+          },
+          "expected": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": "2026-11-27T11:00"
+          },
+          "prediction": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": [
+              "Uttarakhand",
+              "Tehri Garhwal",
+              "Dehradun",
+              "Uttarkashi",
+              "Champawat",
+              "Pithoragarh",
+              "Chamoli",
+              "Rudraprayag",
+              "Almora"
+            ],
+            "submission_deadline": "30/11/2026 11:00 AM"
+          }
+        }
+      ]
+    },
+    {
+      "name": "gemini-flash-cloud",
+      "status": "partial",
+      "sample_count": 2,
+      "field_accuracy": {
+        "emd_amount": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "turnover_threshold": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "min_experience_years": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "required_state": {
+          "correct": 0,
+          "total": 2,
+          "accuracy": 0.0
+        },
+        "submission_deadline": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        }
+      },
+      "ocr_accuracy_split": {
+        "digital": {
+          "sample_count": 2,
+          "field_accuracy": {
+            "emd_amount": {
+              "correct": 0,
+              "total": 0,
+              "accuracy": null
+            },
+            "turnover_threshold": {
+              "correct": 0,
+              "total": 0,
+              "accuracy": null
+            },
+            "min_experience_years": {
+              "correct": 0,
+              "total": 0,
+              "accuracy": null
+            },
+            "required_state": {
+              "correct": 0,
+              "total": 2,
+              "accuracy": 0.0
+            },
+            "submission_deadline": {
+              "correct": 0,
+              "total": 0,
+              "accuracy": null
+            }
+          }
+        },
+        "scanned": {
+          "sample_count": 0,
+          "field_accuracy": {
+            "emd_amount": {
+              "correct": 0,
+              "total": 0,
+              "accuracy": null
+            },
+            "turnover_threshold": {
+              "correct": 0,
+              "total": 0,
+              "accuracy": null
+            },
+            "min_experience_years": {
+              "correct": 0,
+              "total": 0,
+              "accuracy": null
+            },
+            "required_state": {
+              "correct": 0,
+              "total": 0,
+              "accuracy": null
+            },
+            "submission_deadline": {
+              "correct": 0,
+              "total": 0,
+              "accuracy": null
+            }
+          }
+        }
+      },
+      "end_to_end_latency_seconds": {
+        "samples": 2,
+        "p50_seconds": 669.5840669000027,
+        "p95_seconds": 936.0245903900031
+      },
+      "stage_latency_seconds": {
+        "ingestion_ocr": {
+          "samples": 0,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "chunking_retrieval": {
+          "samples": 0,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "extraction": {
+          "samples": 0,
+          "p50_seconds": null,
+          "p95_seconds": null
+        },
+        "validation": {
+          "samples": 0,
+          "p50_seconds": null,
+          "p95_seconds": null
+        }
+      },
+      "items": [
+        {
+          "tender_id": "1.pdf",
+          "pdf": "1.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 373.5390408000021,
+          "stage_latencies_seconds": {},
+          "expected": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Rajasthan",
+            "submission_deadline": null
+          },
+          "prediction": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": [],
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "2.pdf",
+          "pdf": "2.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "latency_seconds": 965.6290930000032,
+          "stage_latencies_seconds": {},
+          "expected": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Rajasthan",
+            "submission_deadline": null
+          },
+          "prediction": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": [],
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "3.pdf",
+          "pdf": "3.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 13h19m46.04714371s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '47986s'}]}}",
+          "latency_seconds": 14.613982699993358,
+          "expected": {
+            "emd_amount": 31200,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttar Pradesh",
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "4.pdf",
+          "pdf": "4.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 13h19m11.63230808s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '47951s'}]}}",
+          "latency_seconds": 34.330192699999316,
+          "expected": {
+            "emd_amount": 903562,
+            "turnover_threshold": 13553432,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "5.pdf",
+          "pdf": "5.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 13h18m55.894046351s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.8-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '47935s'}]}}",
+          "latency_seconds": 15.752180600000429,
+          "expected": {
+            "emd_amount": 22643,
+            "turnover_threshold": 679301,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "6.pdf",
+          "pdf": "6.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 13h18m34.065998685s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '47914s'}]}}",
+          "latency_seconds": 21.814054499998747,
+          "expected": {
+            "emd_amount": 12617,
+            "turnover_threshold": 378513,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "7.pdf",
+          "pdf": "7.pdf",
+          "document_type": "scanned",
+          "status": "error",
+          "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+          "latency_seconds": 24.07000110000081,
+          "expected": {
+            "emd_amount": 140000,
+            "turnover_threshold": 4000000,
+            "min_experience_years": 2,
+            "required_state": "Uttarakhand",
+            "submission_deadline": "2023-11-10T14:00"
+          }
+        },
+        {
+          "tender_id": "8.pdf",
+          "pdf": "8.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 13h17m54.633439939s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '47874s'}]}}",
+          "latency_seconds": 15.420095699999365,
+          "expected": {
+            "emd_amount": 29189,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "9.pdf",
+          "pdf": "9.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 13h17m38.831599498s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '47858s'}]}}",
+          "latency_seconds": 15.750887800000783,
+          "expected": {
+            "emd_amount": 115425,
+            "turnover_threshold": 2198579,
+            "min_experience_years": 1,
+            "required_state": "Uttarakhand",
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "10.pdf",
+          "pdf": "10.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 13h17m22.97159363s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.8-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '47842s'}]}}",
+          "latency_seconds": 15.929258299998764,
+          "expected": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": "2026-09-29"
+          }
+        },
+        {
+          "tender_id": "11.pdf",
+          "pdf": "11.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 13h17m8.745371365s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.8-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '47828s'}]}}",
+          "latency_seconds": 14.142930900001375,
+          "expected": {
+            "emd_amount": 5468000,
+            "turnover_threshold": 410070000,
+            "min_experience_years": 7,
+            "required_state": "Uttarakhand",
+            "submission_deadline": "2026-12-09T17:00"
+          }
+        },
+        {
+          "tender_id": "12.pdf",
+          "pdf": "12.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 13h16m54.070761085s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '47814s'}]}}",
+          "latency_seconds": 14.829274199997599,
+          "expected": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": null
+          }
+        },
+        {
+          "tender_id": "13.pdf",
+          "pdf": "13.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 13h16m39.644458156s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '47799s'}]}}",
+          "latency_seconds": 14.318054199997277,
+          "expected": {
+            "emd_amount": 125000,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": "2026-10-26T15:30"
+          }
+        },
+        {
+          "tender_id": "15.pdf",
+          "pdf": "15.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 13h16m24.182686306s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.8-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '47784s'}]}}",
+          "latency_seconds": 15.503435099999479,
+          "expected": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": "2026-12-01T11:00"
+          }
+        },
+        {
+          "tender_id": "16.pdf",
+          "pdf": "16.pdf",
+          "document_type": "digital",
+          "status": "error",
+          "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 13h15m51.217091552s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.8-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '47751s'}]}}",
+          "latency_seconds": 32.92227580000326,
+          "expected": {
+            "emd_amount": null,
+            "turnover_threshold": null,
+            "min_experience_years": null,
+            "required_state": "Uttarakhand",
+            "submission_deadline": "2026-11-27T11:00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hybrid-retrieval-component",
+      "status": "completed",
+      "sample_count": 15,
+      "top_k": 15,
+      "query": "EMD earnest money deposit धरोहर राशि annual turnover टर्नओवर eligibility state location राज्य",
+      "state_recall": {
+        "hits": 11,
+        "total": 15,
+        "pct": 73.3
+      },
+      "emd_recall": {
+        "hits": 3,
+        "total": 9,
+        "pct": 33.3
+      },
+      "combined_recall_at_15": {
+        "hits": 8,
+        "total": 15,
+        "pct": 53.3
+      },
+      "retrieval_latency_seconds": {
+        "samples": 15,
+        "p50_seconds": 0.139,
+        "p95_seconds": 0.40159999999999996
+      },
+      "total_latency_seconds": {
+        "samples": 15,
+        "p50_seconds": 9.273,
+        "p95_seconds": 60.122800000000005
+      },
+      "items": [
+        {
+          "tender_id": "1.pdf",
+          "pdf": "1.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 50,
+          "chunks_retrieved": 15,
+          "retrieval_latency_s": 0.33,
+          "total_latency_s": 4.771,
+          "expected_state": "Rajasthan",
+          "canonical_state": "Rajasthan",
+          "state_recall_hit": true,
+          "expected_emd": null,
+          "emd_recall_hit": null
+        },
+        {
+          "tender_id": "2.pdf",
+          "pdf": "2.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 50,
+          "chunks_retrieved": 15,
+          "retrieval_latency_s": 0.113,
+          "total_latency_s": 2.306,
+          "expected_state": "Rajasthan",
+          "canonical_state": "Rajasthan",
+          "state_recall_hit": true,
+          "expected_emd": null,
+          "emd_recall_hit": null
+        },
+        {
+          "tender_id": "3.pdf",
+          "pdf": "3.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 335,
+          "chunks_retrieved": 15,
+          "retrieval_latency_s": 0.086,
+          "total_latency_s": 6.171,
+          "expected_state": "Uttar Pradesh",
+          "canonical_state": "Uttar Pradesh",
+          "state_recall_hit": false,
+          "expected_emd": 31200,
+          "emd_recall_hit": false
+        },
+        {
+          "tender_id": "4.pdf",
+          "pdf": "4.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 2393,
+          "chunks_retrieved": 15,
+          "retrieval_latency_s": 0.131,
+          "total_latency_s": 36.554,
+          "expected_state": "Uttarakhand",
+          "canonical_state": "Uttarakhand",
+          "state_recall_hit": true,
+          "expected_emd": 903562,
+          "emd_recall_hit": false
+        },
+        {
+          "tender_id": "5.pdf",
+          "pdf": "5.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 1765,
+          "chunks_retrieved": 15,
+          "retrieval_latency_s": 0.138,
+          "total_latency_s": 30.025,
+          "expected_state": "Uttarakhand",
+          "canonical_state": "Uttarakhand",
+          "state_recall_hit": true,
+          "expected_emd": 22643,
+          "emd_recall_hit": false
+        },
+        {
+          "tender_id": "6.pdf",
+          "pdf": "6.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 1739,
+          "chunks_retrieved": 15,
+          "retrieval_latency_s": 0.127,
+          "total_latency_s": 29.184,
+          "expected_state": "Uttarakhand",
+          "canonical_state": "Uttarakhand",
+          "state_recall_hit": true,
+          "expected_emd": 12617,
+          "emd_recall_hit": false
+        },
+        {
+          "tender_id": "7.pdf",
+          "pdf": "7.pdf",
+          "document_type": "scanned",
+          "status": "completed",
+          "chunks_indexed": 108,
+          "chunks_retrieved": 15,
+          "retrieval_latency_s": 0.38,
+          "total_latency_s": 28.982,
+          "expected_state": "Uttarakhand",
+          "canonical_state": "Uttarakhand",
+          "state_recall_hit": false,
+          "expected_emd": 140000,
+          "emd_recall_hit": true
+        },
+        {
+          "tender_id": "8.pdf",
+          "pdf": "8.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 4773,
+          "chunks_retrieved": 15,
+          "retrieval_latency_s": 0.139,
+          "total_latency_s": 59.938,
+          "expected_state": "Uttarakhand",
+          "canonical_state": "Uttarakhand",
+          "state_recall_hit": false,
+          "expected_emd": 29189,
+          "emd_recall_hit": false
+        },
+        {
+          "tender_id": "9.pdf",
+          "pdf": "9.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 4868,
+          "chunks_retrieved": 15,
+          "retrieval_latency_s": 0.184,
+          "total_latency_s": 60.554,
+          "expected_state": "Uttarakhand",
+          "canonical_state": "Uttarakhand",
+          "state_recall_hit": false,
+          "expected_emd": 115425,
+          "emd_recall_hit": false
+        },
+        {
+          "tender_id": "10.pdf",
+          "pdf": "10.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 24,
+          "chunks_retrieved": 15,
+          "retrieval_latency_s": 0.452,
+          "total_latency_s": 9.273,
+          "expected_state": "Uttarakhand",
+          "canonical_state": "Uttarakhand",
+          "state_recall_hit": true,
+          "expected_emd": null,
+          "emd_recall_hit": null
+        },
+        {
+          "tender_id": "11.pdf",
+          "pdf": "11.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 41,
+          "chunks_retrieved": 15,
+          "retrieval_latency_s": 0.274,
+          "total_latency_s": 1.659,
+          "expected_state": "Uttarakhand",
+          "canonical_state": "Uttarakhand",
+          "state_recall_hit": true,
+          "expected_emd": 5468000,
+          "emd_recall_hit": true
+        },
+        {
+          "tender_id": "12.pdf",
+          "pdf": "12.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 3,
+          "chunks_retrieved": 3,
+          "retrieval_latency_s": 0.131,
+          "total_latency_s": 2.312,
+          "expected_state": "Uttarakhand",
+          "canonical_state": "Uttarakhand",
+          "state_recall_hit": true,
+          "expected_emd": null,
+          "emd_recall_hit": null
+        },
+        {
+          "tender_id": "13.pdf",
+          "pdf": "13.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 9,
+          "chunks_retrieved": 9,
+          "retrieval_latency_s": 0.335,
+          "total_latency_s": 2.688,
+          "expected_state": "Uttarakhand",
+          "canonical_state": "Uttarakhand",
+          "state_recall_hit": true,
+          "expected_emd": 125000,
+          "emd_recall_hit": true
+        },
+        {
+          "tender_id": "15.pdf",
+          "pdf": "15.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 2,
+          "chunks_retrieved": 2,
+          "retrieval_latency_s": 0.121,
+          "total_latency_s": 1.892,
+          "expected_state": "Uttarakhand",
+          "canonical_state": "Uttarakhand",
+          "state_recall_hit": true,
+          "expected_emd": null,
+          "emd_recall_hit": null
+        },
+        {
+          "tender_id": "16.pdf",
+          "pdf": "16.pdf",
+          "document_type": "digital",
+          "status": "completed",
+          "chunks_indexed": 3,
+          "chunks_retrieved": 3,
+          "retrieval_latency_s": 0.236,
+          "total_latency_s": 12.434,
+          "expected_state": "Uttarakhand",
+          "canonical_state": "Uttarakhand",
+          "state_recall_hit": true,
+          "expected_emd": null,
+          "emd_recall_hit": null
+        }
+      ]
+    }
+  ],
+  "updated_at": "2026-11-28T22:10:48.588897+00:00"
+}

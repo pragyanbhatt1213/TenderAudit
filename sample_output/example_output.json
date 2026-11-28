@@ -1,0 +1,110 @@
+{
+  "technical_specifications": [
+    {
+      "component": "Processing unit",
+      "specs": {
+        "rated_output": "10 units per hour",
+        "power_supply": "230 V AC"
+      },
+      "source": {
+        "chunk_id": "chunk_001",
+        "page": 4,
+        "clause": "2.1",
+        "exact_text": "The processing unit shall deliver 10 units per hour and operate on 230 V AC.",
+        "bbox": [
+          72.0,
+          144.0,
+          520.0,
+          172.0
+        ]
+      },
+      "confidence": 0.92
+    }
+  ],
+  "scope_of_work": {
+    "summary": "Supply, installation, and commissioning of the specified processing unit.",
+    "deliverables": [
+      "Supply and install one processing unit",
+      "Complete commissioning and handover"
+    ],
+    "exclusions": [],
+    "locations": [
+      "Project site"
+    ],
+    "references": [
+      "Clause 2.1, page 4"
+    ]
+  },
+  "accuracy_score": 92.0,
+  "metadata": {
+    "tender_id": "RFP-2026-001",
+    "published_date": null,
+    "submission_deadline": "2026-12-15 17:00",
+    "bid_opening_date": null,
+    "bid_validity_days": 90,
+    "issuing_authority": "Public Procurement Authority",
+    "department_or_ministry": null,
+    "is_corrigendum": false,
+    "base_tender_id": null,
+    "source": {
+      "chunk_id": "chunk_001",
+      "page": 1,
+      "clause": "Tender Notice",
+      "exact_text": "Tender reference: RFP-2026-001. Submission deadline: 15 December 2026 at 17:00.",
+      "bbox": null
+    }
+  },
+  "emd_and_exemptions": {
+    "emd_required": true,
+    "emd_amount": 25000.0,
+    "currency": "INR",
+    "epbg_percentage": null,
+    "mse_exemption_allowed": false,
+    "startup_exemption_allowed": false,
+    "exemption_conditions": [],
+    "source": null
+  },
+  "eligibility_criteria": {
+    "min_avg_annual_turnover": 5000000.0,
+    "turnover_years": 3,
+    "mse_turnover_relaxation": false,
+    "min_experience_years": 3,
+    "similar_work_criteria": [
+      "At least two comparable completed assignments"
+    ],
+    "mse_experience_relaxation": false,
+    "required_certifications": [],
+    "source": null
+  },
+  "boq_items": [
+    {
+      "item_name": "Processing unit",
+      "category": "Equipment",
+      "quantity": 1.0,
+      "unit": "unit",
+      "key_specs": {
+        "rated_output": "10 units per hour"
+      },
+      "delivery_timeline_days": 60,
+      "option_clause_pct": null,
+      "source": null
+    }
+  ],
+  "delivery_locations": [
+    {
+      "location_name": "Project site",
+      "city": null,
+      "district": null,
+      "state": null,
+      "quantity": 1.0,
+      "source": null
+    }
+  ],
+  "compliance_red_flags": [],
+  "stage_latencies_seconds": {
+    "ingestion_ocr": 1.24,
+    "chunking_retrieval": 2.08,
+    "extraction": 18.5,
+    "validation": 0.04
+  }
+}

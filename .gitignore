@@ -1,0 +1,147 @@
+# =============================================================================
+# TenderAudit — .gitignore
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Python
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+.venv/
+venv/
+venv312/
+ENV/
+env/
+
+# Distribution / packaging
+*.egg-info/
+dist/
+build/
+*.egg
+MANIFEST
+pip-wheel-metadata/
+
+# Test & coverage caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+.tox/
+.nox/
+
+# Type checker caches
+.mypy_cache/
+.pytype/
+.pyre/
+.ruff_cache/
+
+# -----------------------------------------------------------------------------
+# Secrets and local configuration
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# User-specific bidder profile (contains company financials)
+company_profile.json
+
+# -----------------------------------------------------------------------------
+# Large binary model files (download via hf / huggingface-cli)
+# -----------------------------------------------------------------------------
+# GGUF local inference models
+models/*.gguf
+models/*.bin
+models/*.safetensors
+
+# HuggingFace download cache inside models/
+models/.cache/
+
+# Keep the directory anchor
+!models/.gitkeep
+
+# -----------------------------------------------------------------------------
+# Benchmark evaluation PDFs
+# eval/pdfs/ contains 33 MB of real tender PDFs used for the benchmark.
+# Track the directory anchor; exclude the PDFs themselves so the repo stays
+# lean. To run the benchmark, obtain the PDFs separately and place them in
+# eval/pdfs/ as described in SETUP.md.
+# -----------------------------------------------------------------------------
+eval/pdfs/*.pdf
+!eval/pdfs/.gitkeep
+
+# eval run artefacts generated during benchmark execution
+eval/local_*.json
+eval/local_*.md
+eval/gemini_*.json
+eval/gemini_*.md
+eval/*.log
+eval/_*.py
+
+# -----------------------------------------------------------------------------
+# Runtime job data (created on demand by the API server)
+# -----------------------------------------------------------------------------
+uploads/*
+!uploads/.gitkeep
+
+outputs/*
+!outputs/.gitkeep
+
+# Qdrant persistent vector store (rebuilt from source documents at runtime)
+qdrant_storage/
+!qdrant_storage/.gitkeep
+
+# Temporary pipeline output caches
+*.chunks.json
+
+# -----------------------------------------------------------------------------
+# Frontend
+# -----------------------------------------------------------------------------
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.cache/
+frontend/*.local
+
+# -----------------------------------------------------------------------------
+# Tessdata — keep (required at runtime; only 5 MB)
+# eng.traineddata and hin.traineddata are tracked intentionally.
+# -----------------------------------------------------------------------------
+
+# -----------------------------------------------------------------------------
+# Editor and OS artefacts
+# -----------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# -----------------------------------------------------------------------------
+# Logs
+# -----------------------------------------------------------------------------
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*

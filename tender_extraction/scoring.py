@@ -9,6 +9,7 @@ Two-stage evaluation:
 
 import json
 import logging
+import math
 from typing import Any, Dict, List
 
 from tender_extraction.extraction import (
@@ -20,6 +21,16 @@ from tender_extraction.extraction import (
 from tender_extraction.schemas import ExtractionResult
 
 logger = logging.getLogger(__name__)
+
+
+def _nonnegative_number(value: Any) -> float | None:
+    if isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) and number >= 0 else None
 
 
 def evaluate_hard_gates(
@@ -50,9 +61,9 @@ def evaluate_hard_gates(
 
     is_mse = bool(profile.get("is_mse_registered", False))
     is_startup = bool(profile.get("is_startup_registered", False))
-    bidder_turnover = float(profile.get("avg_annual_turnover_3yr", 0))
-    bidder_experience = int(profile.get("years_of_experience", 0))
-    bidder_emd_cap = float(profile.get("max_emd_capacity", 0))
+    bidder_turnover = _nonnegative_number(profile.get("avg_annual_turnover_3yr"))
+    bidder_experience = _nonnegative_number(profile.get("years_of_experience"))
+    bidder_emd_cap = _nonnegative_number(profile.get("max_emd_capacity"))
     bidder_states = {s.strip().lower() for s in profile.get("operating_states", [])}
     bidder_certs = {c.strip().lower() for c in profile.get("certifications", [])}
     bidder_exclusions = {e.strip().lower() for e in profile.get("exclusions", [])}
@@ -62,16 +73,16 @@ def evaluate_hard_gates(
     delivery_locs = result.get("delivery_locations") or []
     boq_items = result.get("boq_items") or []
 
-    min_turnover = eligibility.get("min_avg_annual_turnover")
+    min_turnover = _nonnegative_number(eligibility.get("min_avg_annual_turnover"))
     mse_turnover_relaxation = eligibility.get("mse_turnover_relaxation", False)
 
-    if min_turnover is not None:
-        try:
-            min_turnover = float(min_turnover)
-        except (ValueError, TypeError):
-            min_turnover = None
-
-    if min_turnover is not None and min_turnover > 0:
+    if min_turnover is None or (min_turnover > 0 and bidder_turnover is None):
+        gates.append({
+            "gate": "Turnover", "status": "CONDITIONAL",
+            "reason": "Check the tender's turnover threshold." if min_turnover is None
+            else "Enter the bidder's turnover to compare with the tender threshold.",
+        })
+    elif min_turnover > 0:
         if is_mse and mse_turnover_relaxation:
             relaxed_turnover = min_turnover * 0.5
             if bidder_turnover >= relaxed_turnover:
@@ -116,16 +127,16 @@ def evaluate_hard_gates(
             "reason": "No minimum turnover specified in tender.",
         })
 
-    min_exp = eligibility.get("min_experience_years")
+    min_exp = _nonnegative_number(eligibility.get("min_experience_years"))
     mse_exp_relaxation = eligibility.get("mse_experience_relaxation", False)
 
-    if min_exp is not None:
-        try:
-            min_exp = int(min_exp)
-        except (ValueError, TypeError):
-            min_exp = None
-
-    if min_exp is not None and min_exp > 0:
+    if min_exp is None or (min_exp > 0 and bidder_experience is None):
+        gates.append({
+            "gate": "Experience", "status": "CONDITIONAL",
+            "reason": "Check the tender's minimum experience requirement." if min_exp is None
+            else "Enter the bidder's years of experience to compare with the tender requirement.",
+        })
+    elif min_exp > 0:
         if is_mse and mse_exp_relaxation:
             gates.append({
                 "gate": "Experience",
@@ -157,20 +168,15 @@ def evaluate_hard_gates(
             "reason": "No minimum experience specified in tender.",
         })
 
-    emd_required = emd_info.get("emd_required", False)
-    emd_amount = emd_info.get("emd_amount")
+    emd_required = emd_info.get("emd_required")
+    emd_amount = _nonnegative_number(emd_info.get("emd_amount"))
     emd_currency = str(emd_info.get("currency") or "INR").upper()
     bidder_currency = str(profile.get("currency") or "INR").upper()
     mse_emd_exempt = emd_info.get("mse_exemption_allowed", False)
     startup_emd_exempt = emd_info.get("startup_exemption_allowed", False)
+    emd_quote = str((emd_info.get("source") or {}).get("exact_text") or "").strip()
 
-    if emd_amount is not None:
-        try:
-            emd_amount = float(emd_amount)
-        except (ValueError, TypeError):
-            emd_amount = None
-
-    if emd_required:
+    if emd_required is True:
         if (is_mse and mse_emd_exempt) or (is_startup and startup_emd_exempt):
             exempt_type = "MSE" if (is_mse and mse_emd_exempt) else "Startup"
             emd_label = (
@@ -200,6 +206,11 @@ def evaluate_hard_gates(
                     f"({bidder_currency}) without a currency conversion."
                 ),
             })
+        elif bidder_emd_cap is None:
+            gates.append({
+                "gate": "EMD Capacity", "status": "CONDITIONAL",
+                "reason": "Enter the bidder's EMD capacity to compare with the required deposit.",
+            })
         elif bidder_emd_cap >= emd_amount:
             gates.append({
                 "gate": "EMD Capacity",
@@ -219,49 +230,43 @@ def evaluate_hard_gates(
                     f"No exemption available."
                 ),
             })
-    else:
+    elif (
+        emd_required is False
+        and (emd_info.get("emd_amount") is None or emd_amount == 0)
+        and emd_quote.upper() not in {"", "NOT_FOUND"}
+    ):
         gates.append({
             "gate": "EMD Capacity",
             "status": "PASS",
-            "reason": "EMD not required or amount not specified.",
+            "reason": "The extracted EMD terms cite a clause and indicate that no deposit is required.",
+        })
+    else:
+        gates.append({
+            "gate": "EMD Capacity", "status": "CONDITIONAL",
+            "reason": "Check the EMD clause. The extracted terms do not establish whether a deposit is required.",
         })
 
-    if delivery_locs and bidder_states:
-        required_states = set()
-        for loc in delivery_locs:
-            if isinstance(loc, dict):
-                state = (loc.get("state") or "").strip().lower()
-                if state:
-                    required_states.add(state)
-
-        if required_states:
-            missing = required_states - bidder_states
-            if not missing:
-                gates.append({
-                    "gate": "Jurisdiction",
-                    "status": "PASS",
-                    "reason": f"All delivery states covered: {', '.join(sorted(required_states))}.",
-                })
-            else:
-                gates.append({
-                    "gate": "Jurisdiction",
-                    "status": "FAIL",
-                    "reason": (
-                        f"Bidder does not operate in required state(s): "
-                        f"{', '.join(sorted(missing))}."
-                    ),
-                })
-        else:
-            gates.append({
-                "gate": "Jurisdiction",
-                "status": "PASS",
-                "reason": "No specific delivery states identified in tender.",
-            })
+    states = {
+        str(loc.get("state") or "").strip().lower() if isinstance(loc, dict) else ""
+        for loc in delivery_locs
+    }
+    required_states = states - {"", "not_found"}
+    missing_states = required_states - bidder_states
+    if bidder_states and missing_states:
+        gates.append({
+            "gate": "Jurisdiction", "status": "FAIL",
+            "reason": f"Bidder does not operate in required state(s): {', '.join(sorted(missing_states))}.",
+        })
+    elif bidder_states and required_states and states == required_states:
+        gates.append({
+            "gate": "Jurisdiction", "status": "PASS",
+            "reason": f"All delivery states covered: {', '.join(sorted(required_states))}.",
+        })
     else:
         gates.append({
             "gate": "Jurisdiction",
-            "status": "PASS",
-            "reason": "No delivery location or bidder state data to compare.",
+            "status": "CONDITIONAL",
+            "reason": "Check the tender delivery states and the bidder's operating states.",
         })
 
     required_certs = eligibility.get("required_certifications") or []
@@ -290,9 +295,18 @@ def evaluate_hard_gates(
         compliance_reasons.append(
             f"Tender scope overlaps with bidder exclusions: {', '.join(sorted(exclusion_hits))}."
         )
+    compliance_status = "PASS"
+    if compliance_reasons:
+        compliance_status = "FAIL"
+    elif not required_certs:
+        compliance_status = "CONDITIONAL"
+        compliance_reasons.append("No required certifications were extracted. Check the eligibility clause.")
+    elif bidder_exclusions and scope_summary.strip() in {"", "not_found"} and not boq_text.strip():
+        compliance_status = "CONDITIONAL"
+        compliance_reasons.append("Review the tender scope against the bidder's exclusions.")
     gates.append({
         "gate": "Certification / Exclusion",
-        "status": "FAIL" if compliance_reasons else "PASS",
+        "status": compliance_status,
         "reason": " ".join(compliance_reasons) if compliance_reasons else (
             "Required certifications are held and no bidder exclusions match the tender scope."
         ),
@@ -342,6 +356,13 @@ def score_tender_match(
       2. Run LLM strategic scoring (capped at 25 if DISQUALIFIED).
     """
     gate_eval = evaluate_hard_gates(company_profile, tender_result)
+    if gate_eval["eligibility_status"] == "CONDITIONAL":
+        return {
+            **gate_eval,
+            "match_score": None,
+            "cost_feasibility": "Unknown",
+            "reasoning": "Review the flagged eligibility checks before calculating strategic fit.",
+        }
 
     if isinstance(tender_result, ExtractionResult):
         tender_result = tender_result.model_dump()

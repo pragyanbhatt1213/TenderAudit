@@ -102,6 +102,7 @@ class HybridRetriever:
         self._parents: Dict[str, Chunk] = {}
         self._child_chunks: List[Dict[str, Any]] = []
         self._bm25: Optional[BM25Okapi] = None
+        self.lexical_only = False
 
         raw_dir = str(persist_dir or config.retrieval.qdrant_path)
         self._in_memory = (raw_dir == ":memory:")
@@ -196,6 +197,16 @@ class HybridRetriever:
         logger.info("Building BM25 for %d children...", len(texts_to_index))
         self._bm25 = BM25Okapi([normalize_bilingual_text(t).lower().split() for t in texts_to_index])
 
+        # Check availability even on a vector cache hit. Queries need the same
+        # encoder. Never delete an existing collection on a model load failure.
+        self.lexical_only = False
+        try:
+            embed_model = get_embedding_model()
+        except OSError as exc:
+            self.lexical_only = True
+            logger.warning("Embedding weights unavailable (%s). Using BM25 for this document.", exc)
+            return
+
         existing = {c.name for c in self._qdrant.get_collections().collections}
         manifest = self._load_manifest()
         if (
@@ -209,7 +220,6 @@ class HybridRetriever:
         if collection_name in existing:
             self._qdrant.delete_collection(collection_name)
 
-        embed_model = get_embedding_model()
         embed_dim = get_embedding_dimension(embed_model)
         
         logger.info("Encoding %d children...", len(texts_to_index))
@@ -277,6 +287,7 @@ class HybridRetriever:
         query: str,
         top_k: int = 10,
         section_filter: Optional[str] = None,
+        rerank: bool = True,
     ) -> List[Dict[str, Any]]:
         """
         Hybrid retrieval on children -> return parents.
@@ -288,17 +299,19 @@ class HybridRetriever:
         bm25_raw = np.array(self._bm25.get_scores(query_tokens), dtype="float32")
         bm25_norm = _min_max_normalize(bm25_raw)
 
-        embed_model = get_embedding_model()
-        qvec = embed_model.encode(
-            [normalize_bilingual_text(query)],
-            normalize_embeddings=True,
-        )[0]
-        
-        qdrant_hits = self._qdrant.query_points(
-            collection_name=self._collection_name,
-            query=qvec.tolist(),
-            limit=top_k * 5,
-        ).points
+        qdrant_hits = []
+        if not self.lexical_only:
+            embed_model = get_embedding_model()
+            qvec = embed_model.encode(
+                [normalize_bilingual_text(query)],
+                normalize_embeddings=True,
+            )[0]
+
+            qdrant_hits = self._qdrant.query_points(
+                collection_name=self._collection_name,
+                query=qvec.tolist(),
+                limit=top_k * 5,
+            ).points
 
         hit_id_to_emb_score = {int(h.id): float(h.score) for h in qdrant_hits}
 
@@ -350,11 +363,17 @@ class HybridRetriever:
             if len(parent_candidates) >= candidate_parent_limit:
                 break
 
+        if self.lexical_only:
+            return parent_candidates[:top_k]
+        if not rerank:
+            return parent_candidates[:top_k]
         final_results = self._rerank_parent_candidates(query, parent_candidates, top_k)
         return final_results[:top_k]
 
-    def retrieve_spec_chunks(self, query: str, top_k: int = 15) -> List[Dict[str, Any]]:
-        results = self.retrieve(query, top_k=top_k * 2)
+    def retrieve_spec_chunks(
+        self, query: str, top_k: int = 15, rerank: bool = True
+    ) -> List[Dict[str, Any]]:
+        results = self.retrieve(query, top_k=top_k * 2, rerank=rerank)
         for r in results:
             ch = r["chunk"]
             if ch.metadata.chunk_type == "table":
@@ -366,8 +385,10 @@ class HybridRetriever:
         results.sort(key=lambda x: x["score"], reverse=True)
         return results[:top_k]
 
-    def retrieve_scope_chunks(self, query: str, top_k: int = 12) -> List[Dict[str, Any]]:
-        results = self.retrieve(query, top_k=top_k * 2)
+    def retrieve_scope_chunks(
+        self, query: str, top_k: int = 12, rerank: bool = True
+    ) -> List[Dict[str, Any]]:
+        results = self.retrieve(query, top_k=top_k * 2, rerank=rerank)
         for r in results:
             ch = r["chunk"]
             if ch.metadata.chunk_type in {"paragraph", "list"}:

@@ -1,0 +1,8 @@
+# CPU test environment. Provider SDK calls are mocked in tests.
+-r requirements-quick.txt
+rank-bm25>=0.2.2
+qdrant-client>=1.9,<2
+sentence-transformers>=3,<7
+transformers>=5.8,<6
+openai>=1.30
+google-genai>=1.0

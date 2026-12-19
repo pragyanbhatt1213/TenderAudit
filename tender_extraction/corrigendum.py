@@ -280,9 +280,11 @@ def diff_corrigendum(
         ("metadata", ("submission_deadline", "bid_opening_date", "bid_validity_days")),
         ("emd_and_exemptions", (
             "emd_amount", "mse_exemption_allowed", "startup_exemption_allowed",
+            "mse_exemption_status", "startup_exemption_status",
         )),
         ("eligibility_criteria", (
             "min_avg_annual_turnover", "min_experience_years",
+            "mse_turnover_relaxation_status", "mse_experience_relaxation_status",
         )),
     ):
         _compare_fields(

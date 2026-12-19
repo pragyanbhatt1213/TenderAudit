@@ -48,6 +48,11 @@ def create_chunks(
     """
     if use_semantic is None:
         use_semantic = len(pages) <= 10
+    if use_semantic:
+        from importlib.util import find_spec
+        if find_spec("langchain_experimental") is None:
+            logger.info("Optional semantic splitter absent. Using token splitting for this document.")
+            use_semantic = False
 
     chunks: List[Chunk] = []
 

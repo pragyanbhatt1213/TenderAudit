@@ -7,8 +7,12 @@ Output schema matches the recommended tender extraction format:
 """
 
 from __future__ import annotations
-from typing import Dict, List, Optional, Literal
+from typing import Any, Dict, List, Optional, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+PermissionStatus = Literal[
+    "not_stated", "allowed", "not_allowed", "conditional", "ambiguous", "conflict"
+]
 
 
 class StrictTenderModel(BaseModel):
@@ -78,19 +82,28 @@ class TenderMetadata(StrictTenderModel):
     bid_validity_days: Optional[int] = Field(default=None, description="Validity period in days")
     issuing_authority: Optional[str] = Field(default=None, description="Procuring organization or buyer")
     department_or_ministry: Optional[str] = Field(default=None, description="Department or ministry name")
+    buyer: Optional[str] = Field(default=None, description="Purchasing buyer or beneficiary office")
+    tender_description: Optional[str] = Field(default=None, description="Item or service category description")
+    ministry: Optional[str] = Field(default=None, description="Ministry or state name")
+    department: Optional[str] = Field(default=None, description="Department name")
+    organization: Optional[str] = Field(default=None, description="Organization name")
     is_corrigendum: bool = Field(default=False, description="Whether this document is a corrigendum/amendment")
     base_tender_id: Optional[str] = Field(default=None, description="Original tender ID if corrigendum")
+    beneficiary: Optional[str] = Field(default=None, description="Named beneficiary office for EMD/performance security")
     source: Optional[SourceCitation] = Field(default=None, description="Citation for the tender metadata")
 
 
 class EMDAndExemptions(StrictTenderModel):
     """Earnest Money Deposit (EMD) and statutory exemption terms."""
-    emd_required: bool = Field(default=False, description="Whether EMD is required")
+    emd_required: Optional[bool] = Field(default=None, description="Whether EMD is required, or null when unstated")
     emd_amount: Optional[float] = Field(default=None, description="EMD amount in tender currency")
     currency: str = Field(default="INR", description="Currency symbol/code")
     epbg_percentage: Optional[float] = Field(default=None, description="Performance bank guarantee %")
-    mse_exemption_allowed: bool = Field(default=False, description="Whether MSE/Udyam is exempt from EMD")
-    startup_exemption_allowed: bool = Field(default=False, description="Whether Startups are exempt from EMD")
+    epbg_months: Optional[int] = Field(default=None, description="Performance security validity in months")
+    mse_exemption_allowed: Optional[bool] = Field(default=None, description="Whether MSE/Udyam is exempt from EMD; null when unknown")
+    startup_exemption_allowed: Optional[bool] = Field(default=None, description="Whether Startups are exempt from EMD; null when unknown")
+    mse_exemption_status: Optional[PermissionStatus] = None
+    startup_exemption_status: Optional[PermissionStatus] = None
     exemption_conditions: List[str] = Field(default_factory=list, description="Specific terms for EMD exemption")
     source: Optional[SourceCitation] = Field(default=None, description="Citation for EMD and exemption terms")
 
@@ -99,10 +112,12 @@ class EligibilityCriteria(StrictTenderModel):
     """Financial, experience, and regulatory qualification criteria."""
     min_avg_annual_turnover: Optional[float] = Field(default=None, description="Minimum average annual turnover")
     turnover_years: Optional[int] = Field(default=None, description="Number of financial years considered")
-    mse_turnover_relaxation: bool = Field(default=False, description="Turnover criteria relaxed for MSEs")
+    mse_turnover_relaxation: Optional[bool] = Field(default=None, description="Turnover criteria relaxed for MSEs; null when unknown")
+    mse_turnover_relaxation_status: Optional[PermissionStatus] = None
     min_experience_years: Optional[int] = Field(default=None, description="Past operational experience years")
     similar_work_criteria: List[str] = Field(default_factory=list, description="Past experience requirements")
-    mse_experience_relaxation: bool = Field(default=False, description="Experience criteria relaxed for MSEs")
+    mse_experience_relaxation: Optional[bool] = Field(default=None, description="Experience criteria relaxed for MSEs; null when unknown")
+    mse_experience_relaxation_status: Optional[PermissionStatus] = None
     required_certifications: List[str] = Field(default_factory=list, description="Mandatory certifications")
     source: Optional[SourceCitation] = Field(default=None, description="Citation for eligibility criteria")
 
@@ -137,10 +152,23 @@ class ComplianceRedFlag(StrictTenderModel):
     source: Optional[SourceCitation] = Field(default=None, description="Citation pointing to clause/page")
 
 
+class FieldEvidence(StrictTenderModel):
+    field: str
+    value: str | int | float | bool
+    source: SourceCitation
+    calculation: Optional[str] = None
+    top: Optional[float] = None
+    height: Optional[float] = None
+    conflict: bool = False
+    ocr: bool = False
+
+
 class ExtractionResult(StrictTenderModel):
     """Top-level output of the entire pipeline."""
     technical_specifications: List[TechnicalSpecification] = Field(default_factory=list)
     scope_of_work: ScopeOfWork = Field(default_factory=ScopeOfWork)
+    evidence: List[FieldEvidence] = Field(default_factory=list)
+    review_notes: List[str] = Field(default_factory=list)
     accuracy_score: float = Field(default=0.0, description="Overall grounding score 0-100")
 
     metadata: Optional[TenderMetadata] = None
@@ -149,6 +177,19 @@ class ExtractionResult(StrictTenderModel):
     boq_items: List[BOQLineItem] = Field(default_factory=list)
     delivery_locations: List[DeliveryLocation] = Field(default_factory=list)
     compliance_red_flags: List[ComplianceRedFlag] = Field(default_factory=list)
+    # Batch C: structured complex-eligibility payload (additive, backward compatible).
+    eligibility_requirements: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="Structured complex requirements (OR/AND alternatives, windows, turnover bases)",
+    )
+    exemptions: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="Clause-scoped MSME/Startup exemption records with explicit statuses",
+    )
+    checklist_items: List[Dict[str, Any]] = Field(
+        default_factory=list,
+        description="Mandatory-document checklist entries with citations",
+    )
     stage_latencies_seconds: Optional[Dict[str, float]] = None
 
 

@@ -1,0 +1,16 @@
+{
+  "H23": {"mse": "no", "startup": "no", "emd_page": 2},
+  "H25": {"mse": "complete", "startup": "complete", "performance": [3, 30]},
+  "H26": {"mse": {"experience": 1, "turnover": 100000}, "startup": {"experience": 1, "turnover": 100000}, "performance": [4, 80]},
+  "H27": {"mse": {"turnover": 11250000}, "startup": "no", "emd_page": 3,
+          "work": {"page": 4, "operator": "OR", "subject": "bidder", "applicability": "mandatory",
+                   "lookback_years": 3, "includes_current_fy": true,
+                   "time_scope": "current FY and last three financial years",
+                   "alternatives": [[1, 80], [2, 50], [3, 40]], "value_basis": "estimated_cost"}},
+  "H28": {"mse": "complete", "startup": "complete", "performance": [4, 30]},
+  "H29": {"mse": "no", "startup": "no", "performance": [5, 30], "emd_page": 3},
+  "H31": {"mse": {"experience": 1}, "startup": "no", "performance": [4, 60]},
+  "H34": {"mse": "complete", "startup": "complete", "emd_page": 3},
+  "H35": {"mse": "complete", "startup": "complete", "performance": [4, 80]},
+  "H38": {"mse": "complete", "startup": "complete", "performance": [5, 60], "emd_page": 3}
+}

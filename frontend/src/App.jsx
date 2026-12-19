@@ -5,36 +5,123 @@ import { X } from 'lucide-react';
 import Header from './components/Header';
 import Dashboard from './components/Dashboard';
 import ResultViewer from './components/ResultViewer';
+import PackageWorkspace from './components/PackageWorkspace';
 import ProfilePanel from './components/ProfilePanel';
 import UploadZone from './components/UploadZone';
-import LandingPage from './components/LandingPage';
 import Documentation from './components/Documentation';
-import RuntimeSelector from './components/RuntimeSelector';
+import SampleTender from './components/SampleTender';
+import HomePage from './components/HomePage';
 
 const api = axios.create({ baseURL: '/api' });
 
+function parseHashRoute() {
+  const raw = window.location.hash || '';
+  if (!raw || raw === '#' || raw === '#/' || raw.startsWith('#home')) {
+    return { view: 'home', packageId: null, runId: null, defaultMode: null };
+  }
+  if (raw.startsWith('#sample')) {
+    return { view: 'sample', packageId: null, runId: null, defaultMode: null };
+  }
+  if (raw.startsWith('#workspace')) {
+    const [pathPart, queryPart] = raw.split('?');
+    const params = new URLSearchParams(queryPart || '');
+    const m = pathPart.match(/^#workspace\/pkg\/([^/]+)(?:\/run\/([^/]+))?/);
+    const modeParam = params.get('mode');
+    return {
+      view: 'workspace',
+      packageId: m ? m[1] : null,
+      runId: m && m[2] ? m[2] : null,
+      defaultMode: modeParam === 'quick' || modeParam === 'full' ? modeParam : null,
+    };
+  }
+  return { view: 'home', packageId: null, runId: null, defaultMode: null };
+}
+
 export default function App() {
+  const [route, setRoute] = useState(() => parseHashRoute());
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') ||
+    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+  useEffect(() => {
+    const syncRoute = () => setRoute(parseHashRoute());
+    window.addEventListener('hashchange', syncRoute);
+    return () => window.removeEventListener('hashchange', syncRoute);
+  }, []);
+
+  const toggleTheme = () => setTheme(prev => prev === 'light' ? 'dark' : 'light');
+
+  const handleGlobalUploadComplete = (newPkgOrJob) => {
+    setShowUploadModal(false);
+    if (newPkgOrJob?.package_id) {
+      const m = newPkgOrJob.quick === false ? 'full' : 'quick';
+      const base = newPkgOrJob.run_id
+        ? `#workspace/pkg/${newPkgOrJob.package_id}/run/${newPkgOrJob.run_id}`
+        : `#workspace/pkg/${newPkgOrJob.package_id}`;
+      window.location.hash = `${base}?mode=${m}`;
+    } else if (newPkgOrJob?.job_id) {
+      window.location.hash = '#workspace';
+    }
+  };
+
+  return (
+    <>
+      {route.view === 'home' ? (
+        <HomePage
+          theme={theme}
+          toggleTheme={toggleTheme}
+          onAnalyzeClick={() => setShowUploadModal(true)}
+        />
+      ) : route.view === 'sample' ? (
+        <SampleTender
+          theme={theme}
+          toggleTheme={toggleTheme}
+          onAnalyzeClick={() => setShowUploadModal(true)}
+        />
+      ) : (
+        <Workspace
+          route={route}
+          theme={theme}
+          toggleTheme={toggleTheme}
+          onOpenUpload={() => setShowUploadModal(true)}
+        />
+      )}
+
+      {showUploadModal && (
+        <div className="modal-overlay" onClick={() => setShowUploadModal(false)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Analyze tender">
+            <button aria-label="Close upload" className="modal-close" onClick={() => setShowUploadModal(false)}>
+              <X size={20} />
+            </button>
+            <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+              <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '6px', letterSpacing: '-0.02em', color: 'var(--text-ink)' }}>Analyze tender</h2>
+              <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>Upload tender PDFs, Word, Excel, images, or ZIP archives</p>
+            </div>
+            <UploadZone onUploadComplete={handleGlobalUploadComplete} />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Workspace({ route, theme, toggleTheme, onOpenUpload }) {
   const [jobs, setJobs] = useState([]);
+  const [packages, setPackages] = useState([]);
   const [selectedJobId, setSelectedJobId] = useState(null);
   const [backendOnline, setBackendOnline] = useState(true);
   const [showProfile, setShowProfile] = useState(false);
   const [showDocs, setShowDocs] = useState(false);
-  const [showUploadModal, setShowUploadModal] = useState(false);
   const [profile, setProfile] = useState(null);
-  const [hasStarted, setHasStarted] = useState(false);
   const [sortBy, setSortBy] = useState('recency');
-  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');
 
   useEffect(() => {
     document.title = 'TenderAudit';
   }, []);
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
 
   const processedJobs = useMemo(() => {
     if (!Array.isArray(jobs)) return [];
@@ -42,7 +129,7 @@ export default function App() {
     if (sortBy === 'recency') {
       sorted.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
     } else if (sortBy === 'score') {
-      sorted.sort((a, b) => (b.match_score || 0) - (a.match_score || 0));
+      sorted.sort((a, b) => (b.match_score ?? -1) - (a.match_score ?? -1));
     }
     return sorted;
   }, [jobs, sortBy]);
@@ -53,17 +140,21 @@ export default function App() {
   );
 
   useEffect(() => {
-    const loadJobs = async () => {
+    const loadWorkspace = async () => {
       try {
-        const res = await api.get('/jobs');
+        const [jobsRes, pkgsRes] = await Promise.all([
+          api.get('/jobs'),
+          api.get('/tenders'),
+        ]);
         setBackendOnline(true);
-        setJobs(Array.isArray(res.data) ? res.data : []);
+        setJobs(Array.isArray(jobsRes.data) ? jobsRes.data : []);
+        setPackages(Array.isArray(pkgsRes.data) ? pkgsRes.data : []);
       } catch {
         setBackendOnline(false);
       }
     };
-    loadJobs();
-    const timer = setInterval(loadJobs, 4000);
+    loadWorkspace();
+    const timer = setInterval(loadWorkspace, 4000);
     return () => clearInterval(timer);
   }, []);
 
@@ -81,32 +172,26 @@ export default function App() {
     };
   }, []);
 
-  const handleUploadComplete = (newJob) => {
-    setJobs((prev) => [newJob, ...prev]);
-    setSelectedJobId(newJob.job_id);
-    setShowProfile(false);
-    setShowUploadModal(false);
-    setHasStarted(true);
-  };
-
-  const handleLogoClick = () => {
+  const handleGoHome = () => {
     setSelectedJobId(null);
     setShowProfile(false);
     setShowDocs(false);
+    window.location.hash = '#home';
   };
 
-  const isLanding = !hasStarted && !showDocs && jobs.length === 0;
+  const handleGoWorkspace = () => {
+    setSelectedJobId(null);
+    setShowProfile(false);
+    setShowDocs(false);
+    window.location.hash = '#workspace';
+  };
+
 
   return (
     <div className="app-container">
-      <div className="orb orb-1"></div>
-      <div className="orb orb-2"></div>
-      <div className="orb orb-3"></div>
-      <div className="orb orb-4"></div>
-
       {!backendOnline && (
         <div style={{
-          position: 'fixed', top: 12, right: 12, zIndex: 9999,
+          position: 'fixed', bottom: 12, right: 12, zIndex: 9999,
           background: 'var(--error)', color: 'white', padding: '10px 16px',
           borderRadius: '9999px', fontSize: '0.85rem', fontWeight: 600,
           boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
@@ -115,67 +200,56 @@ export default function App() {
         </div>
       )}
 
-      {isLanding && (
-        <div className="landing-runtime-selector">
-          <RuntimeSelector />
-        </div>
-      )}
-
-      {!isLanding && (
         <Header 
-          onShowProfile={() => { setShowProfile(true); setSelectedJobId(null); setHasStarted(true); setShowDocs(false); }}
-          onUploadClick={() => setShowUploadModal(true)}
-          onLogoClick={handleLogoClick}
+          onShowProfile={() => { setShowProfile(true); setSelectedJobId(null); setShowDocs(false); }}
+          onUploadClick={onOpenUpload}
+          onLogoClick={handleGoHome}
+          onWorkspaceClick={handleGoWorkspace}
           showProfile={showProfile}
           hasSelectedJob={!!selectedJobId}
           theme={theme}
           onToggleTheme={toggleTheme}
-          onShowDocs={() => { setShowDocs(true); setSelectedJobId(null); setShowProfile(false); setHasStarted(true); }}
+          onShowDocs={() => { setShowDocs(true); setSelectedJobId(null); setShowProfile(false); }}
           showDocs={showDocs}
         />
-      )}
-
       <main className="main-content">
-        {isLanding ? (
-          <LandingPage 
-            onGetStarted={() => setHasStarted(true)} 
-            onShowDocs={() => setShowDocs(true)}
-          />
-        ) : showDocs ? (
+        {showDocs ? (
           <Documentation onBack={() => setShowDocs(false)} />
         ) : showProfile ? (
           <ProfilePanel onSaved={setProfile} />
+        ) : route.packageId ? (
+          <PackageWorkspace
+            key={route.packageId}
+            packageId={route.packageId}
+            initialRunId={route.runId}
+            initialMode={route.defaultMode}
+            onBack={handleGoWorkspace}
+            onSelectRun={(rid) => {
+              const target = `#workspace/pkg/${route.packageId}/run/${rid}`;
+              if (window.location.hash !== target) {
+                window.location.hash = target;
+              }
+            }}
+          />
         ) : (!selectedJobId || (selectedJobId && !selectedJob)) ? (
           <Dashboard 
             jobs={processedJobs}
+            packages={packages}
             onSelectJob={(job) => setSelectedJobId(job.job_id)}
+            onSelectPackage={(pkg) => { window.location.hash = `#workspace/pkg/${pkg.id}`; }}
+            onAnalyzeClick={onOpenUpload}
             sortBy={sortBy}
             onSortChange={setSortBy}
           />
         ) : (
-          <ResultViewer
+          <ResultViewer key={selectedJobId}
             job={selectedJob}
             profile={profile}
             onProfileUpdated={setProfile}
-            onBack={handleLogoClick}
+            onBack={handleGoWorkspace}
           />
         )}
       </main>
-
-      {showUploadModal && (
-        <div className="modal-overlay" onClick={() => setShowUploadModal(false)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setShowUploadModal(false)}>
-              <X size={20} />
-            </button>
-            <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-              <h2 style={{ fontSize: '24px', fontWeight: 800, marginBottom: '8px', letterSpacing: '-0.02em', color: 'var(--text-ink)' }}>Analyze New Tender</h2>
-              <p style={{ color: 'var(--text-muted)' }}>Upload a PDF to begin the analysis</p>
-            </div>
-            <UploadZone onUploadComplete={handleUploadComplete} />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

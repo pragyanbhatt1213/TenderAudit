@@ -12,8 +12,8 @@ const DOCS_PAGES = [
         <p className="lead">TenderAudit extracts and analyzes public procurement notices, government tenders, and general RFPs.</p>
         
         <div className="doc-section">
-          <h3>Architectural Philosophy</h3>
-          <p>The processing pipeline combines document parsing, OCR, retrieval, structured extraction, source validation, and bidder-profile evaluation.</p>
+          <h3>Choosing a review mode</h3>
+          <p>Quick review reads supported PDF labels and financial tables locally. Select a requirement to see its page. Full AI analysis also retrieves clauses, extracts specifications and scope, and evaluates configured bidder profiles. Check OCR transcriptions and any conflicting amounts before relying on them.</p>
           <ul className="doc-list">
             <li><strong>Ingestion:</strong> Native PDF text, adaptive OCR, and table recovery.</li>
             <li><strong>Retrieval:</strong> Section-aware chunks indexed for keyword and semantic search.</li>

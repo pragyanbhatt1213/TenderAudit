@@ -2,7 +2,7 @@
 ocr_backends.py — Pluggable OCR & Layout Backend Abstraction.
 
 Supports:
-  1. PaddleStructureBackend (default: "paddle") — Layout analysis + PP-StructureV3 table parsing.
+  1. PaddleStructureBackend ("paddle") — PP-OCRv5 or legacy PP-Structure.
   2. UnlimitedOCR2Backend (GPU mode: "unlimited_ocr") — baidu/Unlimited-OCR-2 multi-page model.
   3. TesseractBackend (fallback: "tesseract") — CPU-safe PyTesseract OCR.
 """
@@ -111,6 +111,8 @@ class OCRPageResult:
     text: str
     tables: List[Dict[str, Any]] = field(default_factory=list)
     layout_blocks: List[Dict[str, Any]] = field(default_factory=list)
+    engine: str = ""
+    schedule_retry: str = ""
 
 
 class _HTMLTableParser(html.parser.HTMLParser):
@@ -259,13 +261,13 @@ class TesseractBackend(BaseOCRBackend):
             logger.error("Tesseract extraction failed on page %d: %s", page_num, exc)
             text = ""
 
-        return OCRPageResult(text=text, tables=[], layout_blocks=[])
+        return OCRPageResult(text=text, engine="tesseract")
 
 
 class PaddleStructureBackend(BaseOCRBackend):
     """
-    Default OCR & document layout engine using PaddleOCR / PP-StructureV3.
-    Extracts reading-order text, layout bounding boxes, and HTML tables from scans.
+    PaddleOCR 3.x uses the mobile detector and a single bilingual recognizer.
+    Older installations retain their PP-Structure table path.
     Falls back gracefully to TesseractBackend if paddleocr is not installed.
     """
 
@@ -274,6 +276,23 @@ class PaddleStructureBackend(BaseOCRBackend):
         self._is_structure = False
         self._fallback_backend: Optional[BaseOCRBackend] = None
         self._hindi_engine = None
+        self._v3 = False
+        self._lock = threading.Lock()
+
+    def _predict_v3(self, image: Image.Image) -> OCRPageResult:
+        import numpy as np
+
+        bgr = np.asarray(image.convert("RGB"))[:, :, ::-1].copy()
+        blocks = []
+        for page in self._engine.predict(bgr):
+            for text, score, box in zip(page["rec_texts"], page["rec_scores"], page["rec_boxes"], strict=True):
+                if text.strip():
+                    blocks.append({
+                        "type": "text", "text": text.strip(), "confidence": float(score),
+                        "bbox": [int(x) for x in box], "coordinate_space": "processed_pixels",
+                    })
+        return OCRPageResult(text="\n".join(b["text"] for b in blocks),
+                             layout_blocks=blocks, engine="paddle")
 
     def _init_hindi_engine(self) -> None:
         if self._hindi_engine is not None or "hin" not in config.ocr.lang.lower():
@@ -320,7 +339,21 @@ class PaddleStructureBackend(BaseOCRBackend):
             return
 
         try:
-            # Try PP-StructureV3 / PP-Structure first
+            import paddleocr
+            if int(paddleocr.__version__.split(".")[0]) >= 3:
+                # The Devanagari dictionary includes Latin letters and digits.
+                # Appending a second English pass duplicates mixed-language lines.
+                model = "devanagari" if "hin" in config.ocr.lang.lower() else "en"
+                self._engine = paddleocr.PaddleOCR(
+                    text_detection_model_name="PP-OCRv5_mobile_det",
+                    text_recognition_model_name=f"{model}_PP-OCRv5_mobile_rec",
+                    use_doc_orientation_classify=False, use_doc_unwarping=False,
+                    use_textline_orientation=False, enable_mkldnn=False,
+                    device="cpu", cpu_threads=4,
+                )
+                self._v3 = True
+                return
+
             from paddleocr import PPStructure
 
             self._engine = PPStructure(
@@ -340,9 +373,9 @@ class PaddleStructureBackend(BaseOCRBackend):
                 self._is_structure = False
                 self._init_hindi_engine()
                 logger.info("PPStructure not found; initialized standard PaddleOCR.")
-            except ImportError as exc:
+            except Exception as exc:
                 logger.warning(
-                    "paddleocr is not installed (%s). Falling back to Tesseract backend.",
+                    "PaddleOCR initialization unavailable (%s). Falling back to Tesseract backend.",
                     exc,
                 )
                 self._fallback_backend = TesseractBackend()
@@ -354,9 +387,22 @@ class PaddleStructureBackend(BaseOCRBackend):
             self._fallback_backend = TesseractBackend()
 
     def extract_page(self, image: Image.Image, page_num: int = 1) -> OCRPageResult:
+        with self._lock:
+            return self._extract(image, page_num)
+
+    def _extract(self, image: Image.Image, page_num: int) -> OCRPageResult:
         self._init_engine()
-        if self._fallback_backend is not None:
+        if self._engine is None and self._fallback_backend is not None:
             return self._fallback_backend.extract_page(image, page_num=page_num)
+
+        if self._v3:
+            try:
+                result = self._predict_v3(image)
+                if result.text:
+                    return result
+            except Exception as exc:
+                logger.warning("PaddleOCR prediction failed on page %d: %s", page_num, exc)
+            return self._retry_with_tesseract(image, page_num)
 
         import numpy as np
 
@@ -424,12 +470,12 @@ class PaddleStructureBackend(BaseOCRBackend):
                         part for part in (full_text, hindi_text) if part
                     )
                 if not full_text:
-                    fallback = self._retry_with_tesseract(image, page_num)
-                    full_text = fallback.text
+                    return self._retry_with_tesseract(image, page_num)
                 return OCRPageResult(
                     text=full_text,
                     tables=tables_out,
                     layout_blocks=layout_blocks,
+                    engine="paddle",
                 )
             else:
                 # Standard PaddleOCR output: list of [[coords], [text, score]]
@@ -446,9 +492,8 @@ class PaddleStructureBackend(BaseOCRBackend):
                         part for part in (full_text, hindi_text) if part
                     )
                 if not full_text:
-                    fallback = self._retry_with_tesseract(image, page_num)
-                    full_text = fallback.text
-                return OCRPageResult(text=full_text, tables=[], layout_blocks=[])
+                    return self._retry_with_tesseract(image, page_num)
+                return OCRPageResult(text=full_text, engine="paddle")
 
         except Exception as exc:
             logger.error("PaddleStructure extraction failed on page %d: %s", page_num, exc)
@@ -456,6 +501,7 @@ class PaddleStructureBackend(BaseOCRBackend):
             return fallback.extract_page(image, page_num=page_num)
 
     def release(self) -> None:
+        self._v3 = False
         self._engine = None
         self._hindi_engine = None
         if self._fallback_backend is not None:
@@ -550,6 +596,7 @@ class UnlimitedOCR2Backend(BaseOCRBackend):
                     text=raw_text.strip(),
                     tables=tables_out,
                     layout_blocks=[],
+                    engine="unlimited_ocr",
                 )
             )
 
@@ -598,10 +645,10 @@ def get_ocr_backend(backend_name: Optional[str] = None) -> BaseOCRBackend:
         _shared_backend = TesseractBackend()
     else:
         logger.warning(
-            "Unknown OCR backend '%s'. Defaulting to PaddleStructureBackend.",
+            "Unknown OCR backend '%s'. Defaulting to Tesseract.",
             target_name,
         )
-        _shared_backend = PaddleStructureBackend()
+        _shared_backend = TesseractBackend()
 
     _shared_backend_name = target_name
     return _shared_backend

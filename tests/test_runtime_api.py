@@ -12,6 +12,34 @@ from tender_extraction.config import config
 config_module = importlib.import_module("tender_extraction.config")
 
 
+def test_old_cached_score_is_recomputed_under_current_policy(monkeypatch, tmp_path):
+    import json
+    from api import main
+
+    monkeypatch.setattr(main, "OUTPUT_DIR", tmp_path)
+    profile = {
+        "company_name": "Test bidder",
+        "avg_annual_turnover_3yr": 100,
+        "years_of_experience": 3,
+        "is_configured": True,
+    }
+    extraction_path = tmp_path / "legacy.json"
+    extraction_path.write_text("{}")
+    monkeypatch.setattr(main, "_load_company_profile", lambda: profile)
+    monkeypatch.setitem(main.jobs, "legacy", {"status": "done", "result_path": str(extraction_path)})
+    old_score = {"eligibility_status": "ELIGIBLE", "match_score": 100}
+    cache = tmp_path / "legacy_score.json"
+    cache.write_text(json.dumps({"scores": {main._profile_hash(profile): old_score}}))
+
+    client = TestClient(main.app)
+    response = client.post("/jobs/legacy/score")
+    assert response.status_code == 200
+    current = response.json()
+    assert current["eligibility_status"] == "CONDITIONAL"
+    assert current["match_score"] is None
+    assert client.get("/jobs/legacy/score").json() == current
+
+
 @pytest.mark.parametrize(
     ("mode", "expected"),
     [

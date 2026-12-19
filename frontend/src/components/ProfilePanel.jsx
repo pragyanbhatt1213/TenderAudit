@@ -125,11 +125,11 @@ export default function ProfilePanel({ onSaved, compact = false }) {
   const [companyName, setCompanyName] = useState("");
   const [sector, setSector] = useState("");
   const [currency, setCurrency] = useState("INR");
-  const [turnover, setTurnover] = useState(0);
-  const [experience, setExperience] = useState(0);
+  const [turnover, setTurnover] = useState('');
+  const [experience, setExperience] = useState('');
   const [isMse, setIsMse] = useState(false);
   const [isStartup, setIsStartup] = useState(false);
-  const [maxEmd, setMaxEmd] = useState(0);
+  const [maxEmd, setMaxEmd] = useState('');
   const [capabilities, setCapabilities] = useState([]);
   const [certifications, setCertifications] = useState([]);
   const [operatingStates, setOperatingStates] = useState([]);
@@ -143,11 +143,11 @@ export default function ProfilePanel({ onSaved, compact = false }) {
         setCompanyName(data.company_name || "");
         setSector(data.sector || "");
         setCurrency(data.currency || "INR");
-        setTurnover(data.avg_annual_turnover_3yr || 0);
-        setExperience(data.years_of_experience || 0);
+        setTurnover(data.avg_annual_turnover_3yr ?? '');
+        setExperience(data.years_of_experience ?? '');
         setIsMse(data.is_mse_registered || false);
         setIsStartup(data.is_startup_registered || false);
-        setMaxEmd(data.max_emd_capacity || 0);
+        setMaxEmd(data.max_emd_capacity ?? '');
         setCapabilities(data.capabilities || data.core_capabilities || []);
         setCertifications(data.certifications || []);
         setOperatingStates(data.operating_states || data.preferred_locations || []);
@@ -185,7 +185,7 @@ export default function ProfilePanel({ onSaved, compact = false }) {
         years_of_experience: optionalNumber(experience),
         is_mse_registered: isMse,
         is_startup_registered: isStartup,
-        max_emd_capacity: Number(maxEmd),
+        max_emd_capacity: optionalNumber(maxEmd),
         capabilities: capabilities,
         certifications: certifications,
         operating_states: operatingStates,
@@ -208,22 +208,21 @@ export default function ProfilePanel({ onSaved, compact = false }) {
   if (loading) return <div className="empty-state animate-fade">Loading company profile...</div>;
 
   return (
-    <div className="panel animate-fade" style={{
-      padding: compact ? '32px 28px' : '80px 40px',
+    <div className="panel bidder-settings animate-fade" style={{
+      padding: compact ? '24px' : '36px 4%',
       maxWidth: compact ? 'none' : '1100px',
       margin: '0 auto',
       height: compact ? 'auto' : '100%',
       maxHeight: compact ? '82vh' : undefined,
       overflowY: 'auto',
     }}>
-      <div style={{ marginBottom: compact ? '32px' : '64px' }}>
-        <div className="hero-tag" style={{ display: 'inline-block', marginBottom: '16px' }}>Intelligence Core</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: compact ? '32px' : '48px', color: 'var(--text-ink)', marginBottom: '16px', letterSpacing: '-0.04em' }}>
+      <div style={{ marginBottom: '24px' }}>
+
+        <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 650, fontSize: compact ? '24px' : '30px', color: 'var(--text-ink)', marginBottom: '16px', letterSpacing: '-0.04em' }}>
           {compact ? 'Set Up Bidder Profile' : 'Bidder Profile'}
         </h2>
-        <p style={{ color: 'var(--text-muted)', fontSize: compact ? '15px' : '20px', lineHeight: 1.6, maxWidth: '700px' }}>
-          Define your operational parameters. This data grounds our hard-gate eligibility checks
-          and strategic scoring engine for evaluating tenders against your capabilities.
+        <p style={{ color: 'var(--text-muted)', fontSize: '15px', lineHeight: 1.6, maxWidth: '700px' }}>
+          Enter your company details to compare financial limits, experience and qualifications with tender requirements.
         </p>
       </div>
 
@@ -251,7 +250,7 @@ export default function ProfilePanel({ onSaved, compact = false }) {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '48px', marginBottom: '48px' }}>
-        <div style={{ gridColumn: 'span 2' }}>
+        <div style={{ gridColumn: '1 / -1' }}>
            <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, marginBottom: '16px' }}>
             Official Entity Name
           </label>

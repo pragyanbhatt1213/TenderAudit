@@ -5,6 +5,38 @@ from tender_extraction.config import config
 from tender_extraction.schemas import ProcurementExtraction
 
 
+def test_procurement_discards_placeholder_boq(monkeypatch):
+    from tender_extraction.schemas import BOQLineItem
+    payload = ProcurementExtraction(boq_items=[
+        BOQLineItem(item_name=" NOT_FOUND "), BOQLineItem(item_name="Camera")
+    ]).model_dump()
+    monkeypatch.setattr(extraction, "load_model", object)
+    monkeypatch.setattr(extraction, "_get_json_grammar", lambda schema: None)
+    monkeypatch.setattr(extraction, "_build_bounded_prompt", lambda *args: "prompt")
+    monkeypatch.setattr(extraction, "_call_llm", lambda *args, **kwargs: json.dumps(payload))
+    result = extraction.extract_procurement_details([{"chunk": {}}])
+    assert [item["item_name"] for item in result["boq_items"]] == ["Camera"]
+
+
+def test_local_hindi_context_uses_loaded_model_tokenizer(monkeypatch):
+    from types import SimpleNamespace
+    from tender_extraction.schemas import Chunk, ChunkMetadata
+
+    def tokenize(data, *, add_bos, special):
+        assert add_bos and special
+        return list(data) + [0]
+
+    monkeypatch.setattr(extraction, "_llm_instance", SimpleNamespace(tokenize=tokenize))
+    monkeypatch.setattr(extraction, "get_runtime_mode", lambda: "local_gpu")
+    hits = [
+        {"chunk": Chunk(chunk_id=str(i), text=text, metadata=ChunkMetadata(page=1, section="Terms"))}
+        for i, text in enumerate(["धरोहर राशि", "अनुभव " * 100])
+    ]
+    prompt = extraction._build_bounded_prompt(hits, lambda ctx: "Terms\n" + ctx, 250)
+    assert "धरोहर राशि" in prompt
+    assert len(prompt.encode("utf-8")) + 1 <= 250
+
+
 def test_call_llm_recovers_truncated_procurement_json():
     payload = ProcurementExtraction().model_dump()
     truncated = json.dumps(payload, ensure_ascii=False)[:-1]
@@ -41,7 +73,7 @@ def test_truncated_json_recovery_discards_incomplete_trailing_value():
     }
 
 
-def test_procurement_extraction_reserves_context_for_2048_completion_tokens(
+def test_procurement_extraction_reserves_context_for_bounded_completion(
     monkeypatch,
 ):
     observed = {}
@@ -64,7 +96,7 @@ def test_procurement_extraction_reserves_context_for_2048_completion_tokens(
 
     extraction.extract_procurement_details([{"chunk": {}}])
 
-    assert observed == {"prompt_tokens": 1800, "completion_tokens": 2048}
+    assert observed == {"prompt_tokens": 1800, "completion_tokens": 512}
     assert observed["prompt_tokens"] + observed["completion_tokens"] + 128 <= 4096
 
 

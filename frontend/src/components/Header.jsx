@@ -5,7 +5,8 @@ import RuntimeSelector from './RuntimeSelector';
 export default function Header({ 
   onShowProfile, 
   onUploadClick, 
-  onLogoClick, 
+  onLogoClick,
+  onWorkspaceClick,
   showProfile, 
   hasSelectedJob,
   theme,
@@ -23,7 +24,7 @@ export default function Header({
         <nav className="header-nav">
           <button 
             className={`nav-item ${!hasSelectedJob && !showProfile && !showDocs ? 'active' : ''}`}
-            onClick={onLogoClick}
+            onClick={onWorkspaceClick || onLogoClick}
           >
             <LayoutGrid size={18} />
             Workspace
@@ -47,22 +48,23 @@ export default function Header({
             className="icon-btn" 
             onClick={onToggleTheme} 
             title={theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}
-            style={{ borderRadius: '50%' }}
+            aria-label="Toggle color theme"
           >
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
           <div className="v-divider"></div>
 
-          <button className="primary-pill" onClick={onUploadClick}>
+          <button className="primary-pill" aria-label="Analyze tender" onClick={onUploadClick}>
             <Plus size={18} />
-            <span>Analyze Tender</span>
+            <span>Analyze tender</span>
           </button>
           
           <div className="v-divider"></div>
           
           <button 
             className={`profile-trigger ${showProfile ? 'active' : ''}`}
+            aria-label="Bidder profile"
             onClick={onShowProfile}
           >
             <User size={20} />

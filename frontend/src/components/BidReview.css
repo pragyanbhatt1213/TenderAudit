@@ -1,0 +1,84 @@
+.review-top, .bid-review footer, .review-presets, .review-reset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.review-top, .bid-review footer { justify-content: space-between; }
+.review-reset { color: var(--brand-accent); }
+.bid-review {
+  background: var(--surface-card);
+  color: var(--text-ink);
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+.review-label {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.bid-review h2 {
+  font: 700 clamp(26px, 4vw, 40px)/1.3 var(--font-display);
+  letter-spacing: -.035em;
+  margin: 8px 0 12px;
+}
+.bid-review blockquote {
+  color: var(--text-body);
+  padding-left: 14px;
+  border-left: 3px solid var(--brand-accent);
+  margin: 0 0 26px;
+}
+.review-reset, .review-presets button {
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+}
+.review-top label, .bid-review footer strong { font-size: 15px; font-weight: 600; }
+.bid-review input {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--canvas);
+  font-size: 20px;
+  color: inherit;
+  margin: 8px 0 12px;
+}
+.review-presets { flex-wrap: wrap; }
+.review-presets button {
+  font-size: 13px;
+  padding: 7px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 24px;
+  color: var(--text-body);
+}
+.review-presets button:hover { background: var(--canvas-soft); }
+.review-outcome {
+  display: grid;
+  gap: 2px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--canvas-soft);
+  margin: 22px 0;
+  font-size: 13px;
+}
+.review-outcome strong { font-size: 21px; }
+.review-outcome.short { background: #fff3e5; color: #8a3c09; }
+.review-outcome.covered { background: #e2f6ef; color: #12624c; }
+.bid-review footer { padding-top: 18px; border-top: 1px solid var(--hairline); gap: 16px; }
+.bid-print { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  html:has(.bid-print), body:has(.bid-print) { display: block; overflow: visible; height: auto; min-height: 0; color: #111; background: white; color-scheme: light; }
+  body:has(.bid-print) #root { display: none; }
+  .bid-print { display: block; font: 10pt/1.3 Arial, sans-serif; overflow-wrap: anywhere; }
+  .bid-print h1 { margin: 8pt 0; font-size: 22pt; }
+  .bid-print h2, .bid-print h3 { font-size: 14pt; border-top: 1px solid #ccc; margin: 15pt 0 5pt; padding-top: 8pt; }
+  .bid-print p { margin: 4pt 0; break-inside: avoid; }
+}

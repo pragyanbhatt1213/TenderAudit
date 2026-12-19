@@ -37,7 +37,7 @@ function GateBadge({ gate }) {
       <Icon size={18} color={color} style={{ flexShrink: 0, marginTop: '2px' }} />
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: '13px', fontWeight: 700, color, marginBottom: '4px' }}>
-          {gate.gate} — {gate.status}
+          {gate.gate} — {conditional ? 'Needs review' : gate.status}
         </div>
         <div style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
           {gate.reason}
@@ -50,7 +50,7 @@ function GateBadge({ gate }) {
 function EligibilityBanner({ status }) {
   const configs = {
     ELIGIBLE: { color: '#16a34a', bg: 'rgba(22,163,74,0.08)', icon: ShieldCheck, label: 'Eligible' },
-    CONDITIONAL: { color: '#d97706', bg: 'rgba(217,119,6,0.08)', icon: ShieldAlert, label: 'Conditional' },
+    CONDITIONAL: { color: '#d97706', bg: 'rgba(217,119,6,0.08)', icon: ShieldAlert, label: 'Needs review' },
     DISQUALIFIED: { color: '#dc2626', bg: 'rgba(220,38,38,0.08)', icon: ShieldX, label: 'Disqualified' },
   };
   const cfg = configs[status] || configs.CONDITIONAL;
@@ -143,7 +143,7 @@ export default function ScorePanel({ jobId, initialData, profile, onProfileUpdat
     return '#dc2626';
   };
 
-  const score = scoreData?.match_score || 0;
+  const score = scoreData?.match_score;
   const scoreColor = score > 70 ? '#16a34a' : score > 40 ? '#d97706' : '#dc2626';
   const gateResults = scoreData?.gate_results || [];
   const eligibilityStatus = scoreData?.eligibility_status || 'CONDITIONAL';
@@ -161,7 +161,7 @@ export default function ScorePanel({ jobId, initialData, profile, onProfileUpdat
           </div>
           <div className="active-bidder-facts">
             <span>Turnover: {profile.currency || 'INR'} {Number(profile.avg_annual_turnover_3yr || 0).toLocaleString()}</span>
-            <span>Max EMD: {profile.currency || 'INR'} {Number(profile.max_emd_capacity || 0).toLocaleString()}</span>
+            <span>Max EMD: {profile.max_emd_capacity == null ? 'Not supplied' : `${profile.currency || 'INR'} ${Number(profile.max_emd_capacity).toLocaleString()}`}</span>
             <span>Experience: {Number(profile.years_of_experience || 0)} years</span>
             <span>States: {Array.isArray(profile.operating_states) ? profile.operating_states.join(', ') || 'Not specified' : 'Not specified'}</span>
           </div>
@@ -208,7 +208,7 @@ export default function ScorePanel({ jobId, initialData, profile, onProfileUpdat
 
       <EligibilityBanner status={eligibilityStatus} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '32px', marginBottom: '40px' }}>
+      {Number.isFinite(score) && <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '32px', marginBottom: '40px' }}>
         <div style={{ background: 'var(--surface-card)', padding: '32px', borderRadius: '24px', border: '1px solid var(--hairline)', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700 }}>
             Overall Match Score
@@ -265,7 +265,7 @@ export default function ScorePanel({ jobId, initialData, profile, onProfileUpdat
             </div>
           </div>
         </div>
-      </div>
+      </div>}
 
       {gateResults.length > 0 && (
         <div style={{ marginBottom: '40px' }}>
@@ -284,7 +284,7 @@ export default function ScorePanel({ jobId, initialData, profile, onProfileUpdat
       <div style={{ background: 'var(--surface-card)', padding: '32px', borderRadius: '24px', border: '1px solid var(--hairline)' }}>
         <h3 style={{ margin: '0 0 20px 0', fontSize: '1.25rem', fontWeight: 400, color: 'var(--text-ink)', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <Info size={20} color="var(--text-muted)" />
-          Strategic Reasoning
+          {Number.isFinite(score) ? 'Strategic Reasoning' : 'Review required'}
         </h3>
         <p style={{ margin: 0, color: 'var(--text-body)', lineHeight: '1.8', fontSize: '16px' }}>
           {scoreData.reasoning}

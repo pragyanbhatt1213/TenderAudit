@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import SourceDrawer from './SourceDrawer';
+import BidReview from './BidReview';
 
 function display(value, fallback = 'Not found') {
   if (value === null || value === undefined || value === '' || value === 'NOT_FOUND') {
@@ -46,7 +47,7 @@ function SourceLink({ source, onClick }) {
   );
 }
 
-export default function ProcurementOverview({ result, scope, jobId }) {
+export default function ProcurementOverview({ result, scope, jobId, profile, filename, evaluation }) {
   const [selectedSource, setSelectedSource] = useState(null);
   const metadata = result?.metadata || {};
   const emd = result?.emd_and_exemptions || {};
@@ -62,11 +63,13 @@ export default function ProcurementOverview({ result, scope, jobId }) {
   const issuingAuthority = display(metadata.issuing_authority, '');
   const department = display(metadata.department_or_ministry, '');
   const authorityValue = issuingAuthority || department || 'Not found';
-  const emdStatus = emd.emd_required
-    ? 'EMD required'
-    : emd.emd_amount != null
-      ? 'EMD amount stated'
-      : 'Requirement not stated';
+  let emdStatus = 'Needs review';
+  if (emd.emd_required === true) {
+    emdStatus = 'EMD required';
+  } else if (emd.emd_required === false && (emd.emd_amount == null || emd.emd_amount === 0)
+    && display(emd.source?.exact_text, '').trim()) {
+    emdStatus = 'EMD not required';
+  }
 
   const openSource = (source, title) => {
     setSelectedSource({ source, title });
@@ -88,6 +91,8 @@ export default function ProcurementOverview({ result, scope, jobId }) {
         </div>
       </section>
 
+      <BidReview key={profile?.profile_hash} result={result} profile={profile} filename={filename}
+        evaluation={evaluation} onSource={openSource} />
       <section className="overview-kpi-grid" aria-label="Tender key details">
         <ValueCard label="Tender ID" value={display(metadata.tender_id)} />
         <ValueCard
@@ -95,21 +100,15 @@ export default function ProcurementOverview({ result, scope, jobId }) {
           value={authorityValue}
           detail={issuingAuthority && department ? department : null}
         />
-        <ValueCard label="Submission Deadline" value={display(metadata.submission_deadline)} />
         <ValueCard label="Bid Validity" value={metadata.bid_validity_days != null ? `${metadata.bid_validity_days} days` : 'Not found'} />
-        <ValueCard
-          label="EMD Amount"
-          value={amount(emd.emd_amount, currency)}
-          detail={emdStatus}
-        />
         <div className="overview-kpi">
           <span className="overview-kpi-label">Exemptions</span>
           <div className="overview-inline-badges">
             <span className={`overview-pill ${emd.mse_exemption_allowed ? 'allowed' : 'denied'}`}>
-              MSE {emd.mse_exemption_allowed ? 'Allowed' : 'Not allowed'}
+              MSE {emd.mse_exemption_allowed ? 'allowed' : 'allowance unconfirmed'}
             </span>
             <span className={`overview-pill ${emd.startup_exemption_allowed ? 'allowed' : 'denied'}`}>
-              Startup {emd.startup_exemption_allowed ? 'Allowed' : 'Not allowed'}
+              Startup {emd.startup_exemption_allowed ? 'allowed' : 'allowance unconfirmed'}
             </span>
           </div>
         </div>
@@ -140,9 +139,7 @@ export default function ProcurementOverview({ result, scope, jobId }) {
           <div className="overview-matrix-card">
             <span className="overview-matrix-label">EMD / ePBG</span>
             <strong className="overview-matrix-value">
-              {emd.emd_required
-                ? `EMD required · ${emd.epbg_percentage != null ? `${emd.epbg_percentage}% ePBG` : 'ePBG not stated'}`
-                : 'EMD not required'}
+              {emdStatus}{emd.epbg_percentage != null && ` · ${emd.epbg_percentage}% ePBG`}
             </strong>
             <DataList values={emd.exemption_conditions} emptyText="No exemption conditions extracted" />
             <SourceLink
@@ -166,7 +163,7 @@ export default function ProcurementOverview({ result, scope, jobId }) {
             )}
             <div className="overview-inline-badges">
               <span className={`overview-pill ${eligibility.mse_turnover_relaxation ? 'allowed' : 'denied'}`}>
-                MSE relaxation {eligibility.mse_turnover_relaxation ? 'Allowed' : 'Not allowed'}
+                MSE relaxation {eligibility.mse_turnover_relaxation ? 'allowed' : 'unconfirmed'}
               </span>
             </div>
           </div>
@@ -177,7 +174,7 @@ export default function ProcurementOverview({ result, scope, jobId }) {
             </strong>
             <div className="overview-inline-badges">
               <span className={`overview-pill ${eligibility.mse_experience_relaxation ? 'allowed' : 'denied'}`}>
-                MSE relaxation {eligibility.mse_experience_relaxation ? 'Allowed' : 'Not allowed'}
+                MSE relaxation {eligibility.mse_experience_relaxation ? 'allowed' : 'unconfirmed'}
               </span>
             </div>
           </div>

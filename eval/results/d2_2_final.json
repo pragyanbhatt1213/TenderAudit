@@ -1,0 +1,657 @@
+{
+  "scorer": "eval.batch_d2.score_conditions_v3",
+  "pdf_sha256": {
+    "H23": "a8c23cc7205a2542573094612d47973361936b1cbcf6c672d58f1083883ed1e7",
+    "H25": "0dc9658f4f786b27422065928c14b47ccffe0b44ab413e45158b6fb8baef7c24",
+    "H26": "eee5f570f1bde79241c9740ea28231ef9ca6d483392abdf785d5c6f60a2defd5",
+    "H27": "309694a1b767c28890e040791688b4be170fa5fcbf76d5275eb781201bf7af83",
+    "H28": "ed2c9c8cb04763d15817db0e55c4462c33d9f7a86d9c0023790a7f4fa3b4b1f7",
+    "H29": "c5dd20ff0459d3810272652ca710155dc94b230cb26c4e2770c8a36b6501d433",
+    "H31": "0bfe82160ff3fffb9ab4f6d44ad54ad78f7f16aab17ee7c2ffca7e1fc9e72418",
+    "H34": "aab5740d7aff738fb1bdd9ba01042c7ece830c1ccaef1e7d3ee09cb7ea2037fb",
+    "H35": "1d820641567616e9970f2b2ca77a9be214a1b09c35e525c064680780fe2531ba",
+    "H38": "f5c5b81193b512b4ba4a1d95d95554da85d7e8ddc64128bf15ad463f25ee04db"
+  },
+  "pdf_results": {
+    "before-quick": {
+      "H23": {
+        "seconds": 3.029,
+        "checks": {
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H25": {
+        "seconds": 1.464,
+        "checks": {
+          "past_performance": false
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H26": {
+        "seconds": 6.285,
+        "checks": {
+          "past_performance": false,
+          "partial_mse": true,
+          "partial_startup": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H27": {
+        "seconds": 1.001,
+        "checks": {
+          "similar_work": true,
+          "conditional_emd": true,
+          "partial_mse": true
+        },
+        "flags": {
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "ready"
+      },
+      "H28": {
+        "seconds": 0.68,
+        "checks": {
+          "past_performance": false
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H29": {
+        "seconds": 1.276,
+        "checks": {
+          "past_performance": false,
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H31": {
+        "seconds": 3.052,
+        "checks": {
+          "past_performance": false,
+          "partial_mse": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H34": {
+        "seconds": 1.186,
+        "checks": {
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H35": {
+        "seconds": 1.639,
+        "checks": {
+          "past_performance": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H38": {
+        "seconds": 2.592,
+        "checks": {
+          "past_performance": true,
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      }
+    },
+    "after-quick": {
+      "H23": {
+        "seconds": 1.598,
+        "checks": {
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H25": {
+        "seconds": 0.604,
+        "checks": {
+          "past_performance": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H26": {
+        "seconds": 2.653,
+        "checks": {
+          "past_performance": true,
+          "partial_mse": true,
+          "partial_startup": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H27": {
+        "seconds": 0.689,
+        "checks": {
+          "similar_work": true,
+          "conditional_emd": true,
+          "partial_mse": true
+        },
+        "flags": {
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "ready"
+      },
+      "H28": {
+        "seconds": 0.538,
+        "checks": {
+          "past_performance": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H29": {
+        "seconds": 1.131,
+        "checks": {
+          "past_performance": true,
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H31": {
+        "seconds": 2.825,
+        "checks": {
+          "past_performance": true,
+          "partial_mse": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H34": {
+        "seconds": 1.12,
+        "checks": {
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H35": {
+        "seconds": 1.255,
+        "checks": {
+          "past_performance": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H38": {
+        "seconds": 2.251,
+        "checks": {
+          "past_performance": true,
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      }
+    },
+    "before-full": {
+      "H23": {
+        "seconds": 236.742,
+        "checks": {
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 3,
+        "review": "review_required"
+      },
+      "H25": {
+        "seconds": 211.507,
+        "checks": {
+          "past_performance": false
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 3,
+        "review": "review_required"
+      },
+      "H26": {
+        "seconds": 214.838,
+        "checks": {
+          "past_performance": false,
+          "partial_mse": true,
+          "partial_startup": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 3,
+        "review": "review_required"
+      },
+      "H27": {
+        "seconds": 224.542,
+        "checks": {
+          "similar_work": true,
+          "conditional_emd": true,
+          "partial_mse": true
+        },
+        "flags": {
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 3,
+        "review": "ready"
+      },
+      "H28": {
+        "seconds": 174.169,
+        "checks": {
+          "past_performance": false
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 3,
+        "review": "review_required"
+      },
+      "H29": {
+        "seconds": 105.384,
+        "checks": {
+          "past_performance": false,
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 3,
+        "review": "review_required"
+      },
+      "H31": {
+        "seconds": 243.765,
+        "checks": {
+          "past_performance": false,
+          "partial_mse": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 3,
+        "review": "review_required"
+      },
+      "H34": {
+        "seconds": 123.664,
+        "checks": {
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 3,
+        "review": "review_required"
+      },
+      "H35": {
+        "seconds": 164.055,
+        "checks": {
+          "past_performance": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 3,
+        "review": "review_required"
+      },
+      "H38": {
+        "seconds": 177.024,
+        "checks": {
+          "past_performance": true,
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 3,
+        "review": "review_required"
+      }
+    },
+    "after-full": {
+      "H23": {
+        "seconds": 76.886,
+        "checks": {
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 1,
+        "review": "review_required"
+      },
+      "H25": {
+        "seconds": 61.415,
+        "checks": {
+          "past_performance": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 1,
+        "review": "review_required"
+      },
+      "H26": {
+        "seconds": 48.513,
+        "checks": {
+          "past_performance": true,
+          "partial_mse": true,
+          "partial_startup": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 1,
+        "review": "review_required"
+      },
+      "H27": {
+        "seconds": 46.952,
+        "checks": {
+          "similar_work": true,
+          "conditional_emd": true,
+          "partial_mse": true
+        },
+        "flags": {
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 1,
+        "review": "review_required"
+      },
+      "H28": {
+        "seconds": 42.403,
+        "checks": {
+          "past_performance": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 1,
+        "review": "review_required"
+      },
+      "H29": {
+        "seconds": 90.522,
+        "checks": {
+          "past_performance": true,
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 1,
+        "review": "review_required"
+      },
+      "H31": {
+        "seconds": 6.472,
+        "checks": {
+          "past_performance": true,
+          "partial_mse": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 0,
+        "review": "review_required"
+      },
+      "H34": {
+        "seconds": 44.538,
+        "checks": {
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 1,
+        "review": "review_required"
+      },
+      "H35": {
+        "seconds": 55.412,
+        "checks": {
+          "past_performance": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 1,
+        "review": "review_required"
+      },
+      "H38": {
+        "seconds": 70.636,
+        "checks": {
+          "past_performance": true,
+          "conditional_emd": true
+        },
+        "flags": {
+          "mse_experience": true,
+          "mse_turnover": true,
+          "startup_experience": true,
+          "startup_turnover": true
+        },
+        "calls": 1,
+        "review": "review_required"
+      }
+    }
+  },
+  "zip_results": {
+    "quick": {
+      "work_121718": {
+        "sha256": "f641bc1932b1950d5b445c20dbce6de71214b599c7ca4af7cd180867b5c6cc98",
+        "seconds": 15.397,
+        "calls": 0,
+        "review": "review_required",
+        "matched_fields": 10,
+        "expected_fields": 10,
+        "unquoted_rows": 34,
+        "extra_rows": 0
+      },
+      "work_121729": {
+        "sha256": "bcd2e7fc395d25eb1d03aa3089038d2eceddad7a9c34fb9be98857b4a524855c",
+        "seconds": 13.661,
+        "calls": 0,
+        "review": "review_required",
+        "matched_fields": 10,
+        "expected_fields": 10,
+        "unquoted_rows": 8,
+        "extra_rows": 0
+      }
+    },
+    "full": {
+      "work_121718": {
+        "sha256": "f641bc1932b1950d5b445c20dbce6de71214b599c7ca4af7cd180867b5c6cc98",
+        "seconds": 29.639,
+        "calls": 1,
+        "review": "review_required",
+        "matched_fields": 10,
+        "expected_fields": 10,
+        "unquoted_rows": 34,
+        "extra_rows": 0
+      },
+      "work_121729": {
+        "sha256": "bcd2e7fc395d25eb1d03aa3089038d2eceddad7a9c34fb9be98857b4a524855c",
+        "seconds": 22.266,
+        "calls": 1,
+        "review": "review_required",
+        "matched_fields": 10,
+        "expected_fields": 10,
+        "unquoted_rows": 8,
+        "extra_rows": 0
+      }
+    }
+  },
+  "notes": [
+    "Before = pre-D2 saved exports. After = D2.2 with separate H31 retry following table normalization fix.",
+    "Before Full H38 and after Full H31 first attempts failed. Successful attempt times only.",
+    "H23 and H25 final Full AI combined specification and scope validation failed.",
+    "ZIP fields independently checked with scripts/check_batch_b.py."
+  ]
+}

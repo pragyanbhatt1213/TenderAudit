@@ -61,7 +61,7 @@ def normalize_bilingual_text(text: str) -> str:
 
 
 _INR_PREFIXES = re.compile(
-    r"(?:₹|\bINR\b|\bRs\.?|\bRupees?|रुपये|रुपए|रुपया|रुपयों|रूपये|रू0?|रु\.?)",
+    r"(?:₹|\bINR\b|\bRs\.?|\bRupees?|रुपये|रुपए|रुपया|रुपयों|रूपये|रू0?|रु(?:0(?=\s)|\.)?)",
     re.IGNORECASE,
 )
 _NUMERIC_AMOUNT = re.compile(

@@ -267,7 +267,7 @@ def test_pipeline_prioritizes_procurement_extraction(monkeypatch, tmp_path):
     monkeypatch.setattr(
         main_module,
         "ingest_document",
-        lambda path: [{"text": "Tender evidence", "is_ocr": False}],
+        lambda path: [{"text": "EMD subject to clarification. Technical specifications and scope of work.", "is_ocr": False}],
     )
     monkeypatch.setattr(main_module, "extract_tables", lambda *args, **kwargs: [])
     monkeypatch.setattr(main_module, "release_multimodal_model", lambda: None)
@@ -283,7 +283,7 @@ def test_pipeline_prioritizes_procurement_extraction(monkeypatch, tmp_path):
                 {"chunk": chunks[0], "score": 0.5},
                 {"chunk": chunks[1], "score": 0.5},
             ]
-        return []
+        return [{"chunk": chunks[1], "score": 0.5}]
 
     monkeypatch.setattr(
         main_module.TenderExtractionPipeline,
@@ -305,30 +305,13 @@ def test_pipeline_prioritizes_procurement_extraction(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(
         main_module,
-        "extract_specifications",
-        lambda *args: calls.append("specifications") or [],
-    )
-    monkeypatch.setattr(
-        main_module,
-        "extract_scope_of_work",
-        lambda *args: calls.append("scope") or {
-            "summary": "NOT_FOUND",
-            "deliverables": [],
-            "exclusions": [],
-            "locations": [],
-            "references": [],
-        },
-    )
-    monkeypatch.setattr(main_module, "validate_extractions", lambda result, chunks: result)
-    monkeypatch.setattr(
-        main_module,
-        "validate_schema",
-        lambda result: SimpleNamespace(model_dump=lambda: result),
+        "extract_specifications_and_scope",
+        lambda *args: calls.append("combined") or ([], {"summary": "NOT_FOUND"}),
     )
 
     main_module.TenderExtractionPipeline(persist_dir=":memory:").run(str(pdf_path))
 
-    assert calls == ["procurement", "specifications", "scope"]
+    assert calls == ["procurement", "combined"]
     assert [mode for _, mode in retrieval_calls] == ["spec", "scope", "procurement"]
     assert "धरोहर राशि" in retrieval_calls[-1][0][0]
     assert procurement_chunk_ids == ["chunk_early", "chunk_late"]
@@ -374,3 +357,38 @@ def test_cross_encoder_reranking_caps_candidate_pool_at_six(monkeypatch):
 
     assert scored_pair_count == [6]
     assert len(results) == 80
+
+
+def test_multi_query_retrieval_skips_discarded_reranking(monkeypatch):
+    from tender_extraction import main as main_module
+
+    chunks = [
+        Chunk(
+            chunk_id=chunk_id,
+            text=chunk_id,
+            metadata=ChunkMetadata(page=1),
+        )
+        for chunk_id in ("first", "second")
+    ]
+    calls = []
+
+    class StubRetriever:
+        def retrieve(self, query, top_k, rerank):
+            calls.append((query, top_k, rerank))
+            return [
+                {"chunk": chunks[0], "score": 0.5},
+                {"chunk": chunks[1], "score": 0.8},
+            ]
+
+    pipeline = main_module.TenderExtractionPipeline(persist_dir=":memory:")
+    pipeline._retriever = StubRetriever()
+
+    results = pipeline._multi_query_retrieve(
+        ["query one", "query two"], top_k=2, mode="generic"
+    )
+
+    assert calls == [
+        ("query one", 2, False),
+        ("query two", 2, False),
+    ]
+    assert [item["chunk"].chunk_id for item in results] == ["second", "first"]

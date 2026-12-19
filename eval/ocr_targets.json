@@ -1,0 +1,74 @@
+[
+  {
+    "file": "work_121718.zip",
+    "member": "Cctv.PDF",
+    "page": 1,
+    "targets": {
+      "fee": "4720",
+      "tax": "18%",
+      "physical": "17.00",
+      "opening": "11.00"
+    }
+  },
+  {
+    "file": "work_121718.zip",
+    "member": "Cctv.PDF",
+    "page": 2,
+    "targets": {
+      "turn": "40,00,000",
+      "closing": "16:00",
+      "date": "21.12.2026",
+      "certificate": "DSC"
+    }
+  },
+  {
+    "file": "work_121718.zip",
+    "member": "Cctv.PDF",
+    "page": 3,
+    "targets": {
+      "emd": "2,00,000",
+      "fee": "4720",
+      "security": "Performance Security"
+    }
+  },
+  {
+    "file": "work_121729.zip",
+    "member": "Videography.PDF",
+    "page": 1,
+    "targets": {
+      "fee": "4720",
+      "tax": "18%",
+      "physical": "17.00",
+      "opening": "11.00"
+    }
+  },
+  {
+    "file": "work_121729.zip",
+    "member": "Videography.PDF",
+    "page": 2,
+    "targets": {
+      "turn": "30,00,000",
+      "closing": "03:00",
+      "date": "21 दिसम्बर, 2026",
+      "certificate": "DSC"
+    }
+  },
+  {
+    "file": "work_121729.zip",
+    "member": "Videography.PDF",
+    "page": 3,
+    "targets": {
+      "emd": "1,50,000",
+      "fee": "4720",
+      "security": "Performance Security"
+    }
+  },
+  {
+    "file": "78.pdf",
+    "page": 1,
+    "targets": {
+      "office": "Dehradun",
+      "turn": "20 lakhs"
+    }
+  }
+]

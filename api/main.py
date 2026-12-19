@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
@@ -17,11 +18,28 @@ from tender_extraction.config import (
     config,
     has_runtime_api_key,
 )
+from storage.database import dispose_engine, init_db
+from api.tenders import router as tenders_router, start_worker, stop_worker
 
-app = FastAPI(title="TenderAudit")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Initialise SQLite via Alembic and manage the single tender worker."""
+    init_db()
+    start_worker()
+    try:
+        yield
+    finally:
+        stop_worker()
+        dispose_engine()
+
+
+app = FastAPI(title="TenderAudit", lifespan=lifespan)
 app.add_middleware(CORSMiddleware,
     allow_origins=["http://localhost:5173"],
     allow_methods=["*"], allow_headers=["*"])
+
+app.include_router(tenders_router)
 
 jobs = {}          # job_id -> job dict (includes chat_history list)
 _jobs_lock = threading.Lock()   # protect jobs dict reads/writes
@@ -32,6 +50,7 @@ UPLOAD_DIR = Path("uploads"); UPLOAD_DIR.mkdir(exist_ok=True)
 OUTPUT_DIR = Path("outputs"); OUTPUT_DIR.mkdir(exist_ok=True)
 PROFILE_PATH = Path("company_profile.json")
 SUPPORTED_UPLOAD_SUFFIXES = {".pdf", ".docx", ".jpg", ".jpeg", ".png"}
+SCORE_POLICY_VERSION = 2
 
 _MAX_FILE_SIZE_BYTES = config.max_file_size_mb * 1024 * 1024
 _profile_lock = threading.Lock()
@@ -115,6 +134,9 @@ def _score_job(job_id: str, profile: dict, result: dict | None = None) -> dict:
     if not profile.get("is_configured"):
         raise HTTPException(status_code=409, detail="A configured bidder profile is required.")
 
+    with _jobs_lock:
+        if jobs.get(job_id, {}).get("quick"):
+            raise HTTPException(status_code=409, detail="Run full AI analysis before scoring.")
     profile_hash = _profile_hash(profile)
     cache_path = OUTPUT_DIR / f"{job_id}_score.json"
     with _get_score_lock(job_id):
@@ -122,7 +144,7 @@ def _score_job(job_id: str, profile: dict, result: dict | None = None) -> dict:
         if cache_path.is_file():
             try:
                 cached = json.loads(cache_path.read_text(encoding="utf-8"))
-                if isinstance(cached, dict):
+                if isinstance(cached, dict) and cached.get("policy_version") == SCORE_POLICY_VERSION:
                     stored_scores = cached.get("scores")
                     if isinstance(stored_scores, dict):
                         score_cache.update({
@@ -162,6 +184,7 @@ def _score_job(job_id: str, profile: dict, result: dict | None = None) -> dict:
         temporary_path = cache_path.with_suffix(".tmp")
         temporary_path.write_text(
             json.dumps({
+                "policy_version": SCORE_POLICY_VERSION,
                 "profile_hash": profile_hash,
                 "score": score,
                 "scores": score_cache,
@@ -274,7 +297,9 @@ def _resolve_job_source(job: dict) -> Path:
 
 
 @app.post("/upload")
-async def upload(file: UploadFile = File(...)):
+async def upload(file: UploadFile = File(...), quick: bool = False):
+    if quick and Path(file.filename or "").suffix.lower() != ".pdf":
+        raise HTTPException(status_code=400, detail="Quick review requires a PDF.")
     now = time.time()
     job_id = str(uuid.uuid4())[:8]
     try:
@@ -306,7 +331,7 @@ async def upload(file: UploadFile = File(...)):
         jobs[job_id] = {
             "status": "queued", "progress": 0,
             "message": "Waiting in queue...", "filename": file.filename,
-            "job_id": job_id, "result_path": None,
+            "job_id": job_id, "result_path": None, "quick": quick,
             "created_at": now, "started_at": None, "updated_at": now,
             "file_path": str(file_path),
             "chat_history": [],   # server-side persistent chat history
@@ -320,11 +345,11 @@ def _run_pipeline(job_id: str, file_path: str):
     heartbeat_stop = threading.Event()
     try:
         import sys; sys.path.insert(0, ".")
-        from tender_extraction.main import TenderExtractionPipeline
 
         with _jobs_lock:
             if job_id not in jobs:
                 return
+            quick = jobs[job_id].get("quick", False)
         started_at = time.time()
         _update_job(job_id, {"started_at": started_at, "updated_at": started_at})
         stage_state = {"message": "Starting pipeline...", "progress": 5}
@@ -361,14 +386,19 @@ def _run_pipeline(job_id: str, file_path: str):
                     })
 
         output_path = str(OUTPUT_DIR / f"{job_id}.json")
-        pipeline = TenderExtractionPipeline(
-            job_id=job_id,
-            persist_dir=":memory:",
-        )
-        result = pipeline.run(file_path, output_path=output_path,
-                              progress_callback=_progress)
+        if quick:
+            from tender_extraction.evidence import quick_review
 
-        profile = _load_company_profile()
+            _progress(30, "Reading PDF text, scans and financial tables…")
+            result = quick_review(file_path)
+            Path(output_path).write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+        else:
+            from tender_extraction.main import TenderExtractionPipeline
+
+            pipeline = TenderExtractionPipeline(job_id=job_id, persist_dir=":memory:")
+            result = pipeline.run(file_path, output_path=output_path, progress_callback=_progress)
+
+        profile = _load_company_profile() if not quick else {}
         if profile.get("is_configured"):
             try:
                 _update_job(job_id, {"message": "Ranking against bidder profile..."})
@@ -382,6 +412,8 @@ def _run_pipeline(job_id: str, file_path: str):
             job = jobs.get(job_id)
             match_score = job.get("match_score") if job is not None else None
         msg = f"Complete — {specs} specs, {deliverables} deliverables"
+        if quick:
+            msg = f"Quick review · {len(result['evidence'])} source rows"
         if match_score is not None:
             msg += f" (Match: {match_score}%)"
 

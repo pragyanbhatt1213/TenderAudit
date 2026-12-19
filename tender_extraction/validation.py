@@ -11,7 +11,7 @@ rejecting extractions that fall below the minimum threshold.
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from rapidfuzz import fuzz
 
@@ -122,6 +122,46 @@ def verify_grounding(
     return best_score
 
 
+def _citation_matches_selected_source(
+    spec: Dict[str, Any],
+    source_chunks: List[Dict[str, Any]],
+    *,
+    require_chunk_id: bool = False,
+) -> Optional[bool]:
+    source = spec.get("source") or {}
+    exact_text = source.get("exact_text") or ""
+    chunk_id = source.get("chunk_id")
+    if require_chunk_id and (
+        not chunk_id
+        or chunk_id == "NOT_FOUND"
+        or not exact_text
+        or exact_text == "NOT_FOUND"
+    ):
+        return False
+    if not exact_text or exact_text == "NOT_FOUND":
+        return None
+
+    if chunk_id and chunk_id != "NOT_FOUND":
+        candidates = [
+            item["chunk"] for item in source_chunks
+            if item["chunk"].chunk_id == chunk_id
+        ]
+        if not candidates:
+            return False
+    else:
+        if require_chunk_id:
+            return False
+        candidates = [item["chunk"] for item in source_chunks]
+
+    page = source.get("page")
+    quoted = " ".join(exact_text.split())
+    return any(
+        (not page or page == chunk.metadata.page)
+        and quoted in " ".join(chunk.text.split())
+        for chunk in candidates
+    )
+
+
 def assign_confidence(score: float) -> str:
     """Map grounding score to confidence bucket."""
     if score >= config.validation.high_confidence_threshold:
@@ -134,6 +174,8 @@ def assign_confidence(score: float) -> str:
 def validate_extractions(
     extraction: Dict[str, Any],
     source_chunks: List[Dict[str, Any]],
+    *,
+    require_selected_chunk_id: bool = False,
 ) -> Dict[str, Any]:
     """
     Full validation pass: grounding + confidence + NOT_FOUND enforcement.
@@ -149,9 +191,21 @@ def validate_extractions(
 
     total_score = 0.0
     accepted_count = 0
+    citation_notes = []
 
     for spec in raw_specs:
         spec = _normalize_spec_shape(spec)
+        if _citation_matches_selected_source(
+            spec, source_chunks, require_chunk_id=require_selected_chunk_id
+        ) is False:
+            logger.warning(
+                "REJECTED spec '%s' because its citation does not match a selected source chunk.",
+                spec.get("component", "?"),
+            )
+            citation_notes.append(
+                "A technical specification citation did not match its selected source chunk."
+            )
+            continue
         score = verify_grounding(spec, source_chunks)
 
         if score < config.validation.min_grounding_ratio - 1e-9:
@@ -225,6 +279,8 @@ def validate_extractions(
     ):
         if key in extraction:
             validated_result[key] = extraction[key]
+    if citation_notes:
+        validated_result["review_notes"] = list(dict.fromkeys(citation_notes))
     return validated_result
 
 
@@ -250,6 +306,7 @@ def _normalize_spec_shape(spec: Dict[str, Any]) -> Dict[str, Any]:
                 "page": int(source.get("page", 0) or 0),
                 "clause": source.get("clause") or "NOT_FOUND",
                 "exact_text": source.get("exact_text") or "NOT_FOUND",
+                "bbox": source.get("bbox"),
             },
             "confidence": float(spec.get("confidence", 0.5)) if isinstance(spec.get("confidence"), (int, float)) else 0.5,
         }
@@ -294,6 +351,7 @@ def _normalize_spec_shape(spec: Dict[str, Any]) -> Dict[str, Any]:
             "page": int(source.get("page", 0) or 0),
             "clause": source.get("clause") or "NOT_FOUND",
             "exact_text": source.get("exact_text") or "NOT_FOUND",
+            "bbox": source.get("bbox"),
         },
         "confidence": float(spec.get("confidence", 0.5)) if isinstance(spec.get("confidence"), (int, float)) else 0.5,
     }

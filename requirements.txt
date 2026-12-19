@@ -10,8 +10,7 @@ opencv-python>=4.8.0
 pymupdf>=1.24.0
 
 # Optional OCR & Layout Backends (OCR_BACKEND=paddle or unlimited_ocr)
-# paddlepaddle>=2.5.0
-# paddleocr>=2.7.0
+# See requirements-paddle.txt for the optional CPU engine.
 
 # Vector store
 qdrant-client>=1.9.0
@@ -47,3 +46,12 @@ pytest>=8.0.0
 fastapi>=0.110.0
 uvicorn>=0.27.0
 python-multipart>=0.0.9
+
+# Phase 4 — Persistence layer
+sqlalchemy>=2.0.0
+alembic>=1.13.0
+
+# Phase 4 — Spreadsheet ingestion
+openpyxl>=3.1.0           # XLSX read/write
+xlrd>=2.0.0               # XLS read-only (xlrd 2.x: .xls only, no macros)
+chardet>=5.0.0             # CSV encoding detection

@@ -199,6 +199,8 @@ def _build_structured_digest(extracted_result: Dict[str, Any], max_tokens: int =
             "epbg_percentage",
             "mse_exemption_allowed",
             "startup_exemption_allowed",
+            "mse_exemption_status",
+            "startup_exemption_status",
             "exemption_conditions",
         ),
     )
@@ -213,9 +215,11 @@ def _build_structured_digest(extracted_result: Dict[str, Any], max_tokens: int =
             "min_avg_annual_turnover",
             "turnover_years",
             "mse_turnover_relaxation",
+            "mse_turnover_relaxation_status",
             "min_experience_years",
             "similar_work_criteria",
             "mse_experience_relaxation",
+            "mse_experience_relaxation_status",
             "required_certifications",
         ),
     )

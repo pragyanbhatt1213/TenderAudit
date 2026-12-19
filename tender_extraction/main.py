@@ -36,12 +36,15 @@ from tender_extraction.table_extraction import (
 from tender_extraction.chunking import create_chunks
 from tender_extraction.retrieval import HybridRetriever, expand_query
 from tender_extraction.extraction import (
+    collect_llm_telemetry,
     extract_specifications,
+    extract_specifications_and_scope,
     extract_scope_of_work,
     extract_procurement_details,
+    resolve_llm_backend,
 )
-from tender_extraction.validation import validate_extractions, validate_schema
-from tender_extraction.schemas import ExtractionResult
+from tender_extraction.validation import _normalize_spec_shape, validate_extractions, validate_schema
+from tender_extraction.schemas import ExtractionResult, TechnicalSpecification
 from tender_extraction.vision import release_multimodal_model
 
 logger = logging.getLogger("tender_extraction")
@@ -50,6 +53,181 @@ _SCANNED_PDF_OCR_ERROR = (
     "OCR could not read scanned pages—ensure Tesseract Hindi/English data "
     "(hin+eng) or PaddleOCR is installed"
 )
+_INFERENCE_COVERAGE_PATTERNS = {
+    "procurement": re.compile(
+        r"\b(?:EMD|earnest money|bid security|performance security|tender fee|"
+        r"bid\s+(?:number|end date|opening|validity)|turnover|experience|"
+        r"eligibility|exemption|relaxation|submission deadline|disqualif\w*|"
+        r"blacklist\w*|penalt\w*|compliance|mandatory|NIT|RFP|GeM)\b|"
+        r"धरोहर राशि|निविदा शुल्क|पात्रता|अनुभव|छूट|ईएमडी|टर्नओवर|अंतिम तिथि",
+        re.I,
+    ),
+    "specifications": re.compile(
+        r"\b(?:technical specification|specifications?|technical requirement|"
+        r"capacity|voltage|power|dimensions?|tolerance|material|brand|model|"
+        r"standard|rating|performance parameter)\b|"
+        r"तकनीकी\s*(?:विनिर्देश|आवश्यकता)|क्षमता|वोल्टेज|शक्ति|आयाम|सामग्री|मानक",
+        re.I,
+    ),
+    "scope": re.compile(
+        r"\b(?:scope of work|scope of services|terms of reference|deliverables?|"
+        r"work includes|services include|supply and installation|"
+        r"to be executed|the contractor shall)\b|"
+        r"कार्य\s+का\s+दायरा|कार्य\s+क्षेत्र|सेवा\s+का\s+दायरा|आपूर्ति|स्थापना|वितरण",
+        re.I,
+    ),
+}
+
+
+def _merge_specs(table_rows, ai_specs):
+    """Normalize legacy table columns and prefer table citations for duplicates."""
+    merged = []
+    seen = set()
+    for row in [*table_rows, *ai_specs]:
+        spec = (TechnicalSpecification.model_validate(_normalize_spec_shape(row))
+                if isinstance(row, dict) else row)
+        key = (spec.component.strip().casefold(), tuple(sorted(spec.specs.items())))
+        if key not in seen:
+            seen.add(key)
+            merged.append(spec)
+    return merged
+
+
+def _assess_inference_coverage(pages: List[Dict[str, Any]]) -> Dict[str, Any]:
+    normalized_pages = [
+        {
+            **page,
+            "page": int(page.get("page") or index),
+            "text": str(page.get("text") or ""),
+        }
+        for index, page in enumerate(pages, start=1)
+    ]
+    text = "\n".join(str(page.get("text") or "") for page in normalized_pages)
+    counts = {
+        section: sum(1 for _ in pattern.finditer(text))
+        for section, pattern in _INFERENCE_COVERAGE_PATTERNS.items()
+    }
+    result: Dict[str, Any] = {
+        section: {"covered": count > 0, "signal_count": count}
+        for section, count in counts.items()
+    }
+    try:
+        from tender_extraction.eligibility import extract_structured_requirements
+        terms = extract_structured_requirements(normalized_pages, document_id="coverage")
+        rows = terms["eligibility_requirements"]
+        exemptions = terms["exemptions"]
+        verified_requirements = [
+            row for row in rows
+            if row.get("verification_status") == "source_verified"
+        ]
+        ambiguous_requirements = [
+            row for row in rows
+            if row.get("verification_status") == "review_required"
+        ]
+        unresolved_exemptions = [
+            row for row in exemptions
+            if row.get("status") in {"ambiguous", "conflict"}
+        ]
+        conflicting_requirements = [
+            row for row in rows
+            if row.get("verification_status") == "conflict"
+        ]
+        conflicting_exemptions = [
+            row for row in exemptions
+            if row.get("status") == "conflict"
+        ]
+        detected_text = bool(re.search(
+            r"\b(?:turnover|experience|EMD|earnest money|past performance|"
+            r"technical qualification|eligibility|exemption|relaxation|bidder)\b"
+            r"|ईएमडी|टर्नओवर|पात्रता|अनुभव|छूट|शर्त",
+            text,
+            re.I,
+        ))
+        if counts["procurement"] == 0:
+            status = "NOT_APPLICABLE"
+        elif conflicting_requirements or conflicting_exemptions:
+            status = "CONFLICTING"
+        elif ambiguous_requirements or unresolved_exemptions:
+            status = (
+                "PARTIAL"
+                if verified_requirements or exemptions
+                else "AMBIGUOUS"
+            )
+        elif rows or exemptions:
+            status = "VERIFIED"
+        elif detected_text:
+            status = "DETECTED_UNPARSED"
+        else:
+            status = "NOT_DETECTED"
+        result["procurement"].update({
+            "status": status,
+            "detected_requirements": len(rows),
+            "verified_requirements": len(verified_requirements),
+            "missing_components": (
+                ["contradictory_evidence"]
+                if conflicting_requirements or conflicting_exemptions
+                else ["unresolved_exemption"]
+                if unresolved_exemptions
+                else ["unverified_requirement"]
+                if ambiguous_requirements
+                else ["detected_but_unparsed"]
+                if status == "DETECTED_UNPARSED"
+                else []
+            ),
+        })
+    except (ImportError, RuntimeError, TypeError, ValueError):
+        result["procurement"].update({"status": "UNREADABLE", "missing_components": []})
+    return result
+
+
+def _build_inference_plan(
+    coverage: Dict[str, Any],
+    table_spec_count: int,
+) -> Dict[str, Dict[str, str]]:
+    procurement = coverage["procurement"]
+    procurement_action = (
+        "targeted_ai"
+        if procurement.get("status") in {
+            "PARTIAL", "AMBIGUOUS", "CONFLICTING", "DETECTED_UNPARSED"
+        }
+        else "skip"
+    )
+    specifications_action = (
+        "deterministic"
+        if table_spec_count > 0
+        else (
+            "targeted_ai"
+            if coverage["specifications"]["covered"]
+            else "skip"
+        )
+    )
+    scope_action = (
+        "targeted_ai"
+        if coverage["scope"]["covered"]
+        else "skip"
+    )
+    return {
+        "procurement": {
+            "action": procurement_action,
+            "reason": "all_detected_requirements_verified" if procurement_action == "skip"
+            else "unresolved_or_conflicting_source_evidence",
+        },
+        "technical_specifications": {
+            "action": specifications_action,
+            "reason": "table_rows_verified" if specifications_action == "deterministic"
+            else "meaningful_specification_signals",
+        },
+        "scope": {
+            "action": scope_action,
+            "reason": "unstructured_scope_detected" if scope_action == "targeted_ai"
+            else "no_supported_scope_signal",
+        },
+        "eligibility": {
+            "action": procurement_action,
+            "reason": "deterministic_eligibility_complete" if procurement_action == "skip"
+            else "unresolved_eligibility_evidence",
+        },
+    }
 
 
 def _validate_ingested_pages(pages: List[Dict[str, Any]], file_path: str) -> None:
@@ -157,6 +335,7 @@ class TenderExtractionPipeline:
             logger.info("[1/6] Ingesting document ...")
             pages = ingest_document(file_path)
             _validate_ingested_pages(pages, file_path)
+            self.ingested_pages = pages
             stage_latencies["ingestion_ocr"] = time.time() - t0
             logger.info(
                 "  Ingested: %d pages (%d text, %d OCR) in %.1fs",
@@ -207,66 +386,106 @@ class TenderExtractionPipeline:
                 return _empty_result(output_path, stage_latencies)
 
             t0 = time.time()
-            _update(45, "Building retrieval index (Parent-Child)...")
-            logger.info("[4/6] Building retrieval index + querying ...")
-            self._retriever = HybridRetriever(persist_dir=self._persist_dir)
-            collection_name = self._collection_name(path)
-            self._retriever.build_index(chunks, collection_name=collection_name, force_rebuild=self._force_reindex)
-
             if output_path:
                 chunks_path = Path(output_path).with_name(f"{Path(output_path).stem}_chunks.json")
                 with open(chunks_path, "w", encoding="utf-8") as f:
                     json.dump([c.model_dump() for c in chunks], f, indent=2, ensure_ascii=False)
                 logger.info("Chunks saved to: %s", chunks_path)
 
+            from tender_extraction.notice_ai import extract_notice, supports_notice
+            compact_notice = suffix == ".pdf" and supports_notice(pages)
+            coverage = _assess_inference_coverage(pages)
+            inference_plan = _build_inference_plan(coverage, len(table_specs))
             topic = discover_document_topic(pages)
             targeted_queries = build_targeted_queries(topic)
-            spec_queries = [
-                expand_query(targeted_queries[index])
-                for index in (0, 1, 3)
-            ]
-            scope_queries = [
-                expand_query("detailed scope of work tasks deliverables"),
-                expand_query("project completion schedule milestones timeline"),
-            ]
-
-            spec_chunks = self._multi_query_retrieve(spec_queries, top_k=10, mode="spec")
-            scope_chunks = self._multi_query_retrieve(scope_queries, top_k=10, mode="scope")
+            spec_queries = (
+                [expand_query(targeted_queries[index]) for index in (0, 1, 3)]
+                if inference_plan["technical_specifications"]["action"] == "targeted_ai"
+                and not compact_notice
+                else []
+            )
+            scope_queries = (
+                [
+                    expand_query("detailed scope of work tasks deliverables"),
+                    expand_query("project completion schedule milestones timeline"),
+                ]
+                if inference_plan["scope"]["action"] == "targeted_ai"
+                and not compact_notice
+                else []
+            )
+            needs_retrieval = bool(
+                spec_queries
+                or scope_queries
+                or compact_notice
+                or inference_plan["procurement"]["action"] == "targeted_ai"
+            )
+            spec_chunks: List[Dict[str, Any]] = []
+            scope_chunks: List[Dict[str, Any]] = []
+            procurement_chunks: List[Dict[str, Any]] = []
+            if needs_retrieval:
+                _update(45, "Building retrieval index (Parent-Child)...")
+                logger.info("[4/6] Building retrieval index + querying ...")
+                self._retriever = HybridRetriever(persist_dir=self._persist_dir)
+                collection_name = self._collection_name(path)
+                self._retriever.build_index(
+                    chunks,
+                    collection_name=collection_name,
+                    force_rebuild=self._force_reindex,
+                )
+                spec_chunks = self._multi_query_retrieve(
+                    spec_queries, top_k=10, mode="spec"
+                ) if spec_queries else []
+                scope_chunks = self._multi_query_retrieve(
+                    scope_queries, top_k=10, mode="scope"
+                ) if scope_queries else []
+            else:
+                logger.info("[4/6] Retrieval skipped: deterministic coverage complete")
             procurement_query = expand_query(
                 "EMD earnest money deposit धरोहर राशि प्रतिभूति annual turnover "
                 "टर्नओवर eligibility experience पात्रता अनुभव submission deadline "
                 "अंतिम तिथि MSE exemption"
             )
-            procurement_hits = self._multi_query_retrieve(
-                [procurement_query],
-                top_k=12,
-                mode="procurement",
+            if compact_notice:
+                procurement_query += " कार्य सेवा प्रमाण पत्र पंजीकरण तकनीकी आपूर्ति निरस्त scope certification"
+            needs_procurement = (
+                compact_notice
+                or (
+                    needs_retrieval
+                    and inference_plan["procurement"]["action"] == "targeted_ai"
+                )
             )
-            early_chunks = sorted(
-                (
-                    chunk
-                    for chunk in chunks
-                    if 1 <= chunk.metadata.page <= 3
-                ),
-                key=lambda chunk: chunk.metadata.page,
+            procurement_hits = (
+                self._multi_query_retrieve(
+                    [procurement_query], top_k=12, mode="procurement"
+                )
+                if needs_procurement else []
             )
-            retrieval_priority = max(
-                (float(hit.get("score", 0.0)) for hit in procurement_hits),
-                default=0.0,
-            ) + 1.0
             procurement_chunks = []
-            seen_procurement_ids = set()
-            for hit in [
-                *(
-                    {"chunk": chunk, "score": retrieval_priority}
-                    for chunk in early_chunks
-                ),
-                *procurement_hits,
-            ]:
-                chunk_id = hit["chunk"].chunk_id
-                if chunk_id not in seen_procurement_ids:
-                    seen_procurement_ids.add(chunk_id)
-                    procurement_chunks.append(hit)
+            if needs_procurement:
+                early_chunks = sorted(
+                    (
+                        chunk
+                        for chunk in chunks
+                        if 1 <= chunk.metadata.page <= 3
+                    ),
+                    key=lambda chunk: chunk.metadata.page,
+                )
+                retrieval_priority = max(
+                    (float(hit.get("score", 0.0)) for hit in procurement_hits),
+                    default=0.0,
+                ) + 1.0
+                seen_procurement_ids = set()
+                for hit in [
+                    *(
+                        {"chunk": chunk, "score": retrieval_priority}
+                        for chunk in early_chunks
+                    ),
+                    *procurement_hits,
+                ]:
+                    chunk_id = hit["chunk"].chunk_id
+                    if chunk_id not in seen_procurement_ids:
+                        seen_procurement_ids.add(chunk_id)
+                        procurement_chunks.append(hit)
 
             logger.info(
                 "  Retrieved: %d spec, %d scope, %d procurement chunks in %.1fs",
@@ -276,22 +495,145 @@ class TenderExtractionPipeline:
             stage_latencies["chunking_retrieval"] = time.time() - processing_start
 
             t0 = time.time()
-            _update(60, "Running local LLM extraction...")
+            _update(60, "Analyzing bid requirements…")
             logger.info("[5/6] Running local LLM extraction sequentially ...")
 
             llm_specs = []
             llm_scope = {"summary": "NOT_FOUND", "deliverables": [], "exclusions": [], "locations": [], "references": []}
             llm_proc = {}
 
-            _update(62, "LLM extracting procurement and compliance terms...")
-            llm_proc = extract_procurement_details(procurement_chunks, topic)
+            procurement_error = None
+            section_errors = []
+            selected_clauses = {}
+            generation_requested = bool(
+                compact_notice
+                or procurement_chunks
+                or spec_chunks
+                or scope_chunks
+            )
+            backend = resolve_llm_backend() if generation_requested else "not_required"
+            combined_hits = []
+            seen_combined_ids = set()
+            for hit in sorted(
+                [*spec_chunks, *scope_chunks],
+                key=lambda item: float(item.get("score", 0.0)),
+                reverse=True,
+            ):
+                chunk_id = hit["chunk"].chunk_id
+                if chunk_id not in seen_combined_ids:
+                    seen_combined_ids.add(chunk_id)
+                    combined_hits.append(hit)
 
-            _update(76, "LLM extracting technical specifications...")
-            llm_specs = extract_specifications(spec_chunks, topic)
+            with collect_llm_telemetry(backend) as llm_telemetry:
+                _update(62, "LLM extracting procurement and compliance terms...")
+                if compact_notice:
+                    _update(70, "Selecting cited notice clauses…")
+                    try:
+                        llm_proc, llm_specs, llm_scope, selected_clauses = extract_notice(
+                            procurement_chunks
+                        )
+                    except ValueError as exc:
+                        procurement_error = exc
+                        logger.warning(
+                            "Notice selection failed validation: %s",
+                            type(exc).__name__,
+                        )
+                else:
+                    if procurement_chunks:
+                        try:
+                            llm_proc = extract_procurement_details(
+                                procurement_chunks, topic
+                            )
+                        except ValueError as exc:
+                            # Keep independently detected PDF rows on malformed output.
+                            procurement_error = exc
+                            logger.warning(
+                                "Procurement response failed validation: %s",
+                                type(exc).__name__,
+                            )
 
-            _update(86, "LLM extracting scope of work...")
-            llm_scope = extract_scope_of_work(scope_chunks, topic)
+                    has_specs = bool(spec_chunks)
+                    has_scope = bool(scope_chunks)
+                    if has_specs and has_scope:
+                        _update(76, "LLM extracting specifications and scope...")
+                        try:
+                            llm_specs, llm_scope = extract_specifications_and_scope(
+                                combined_hits, topic
+                            )
+                        except TimeoutError:
+                            section_errors.extend([
+                                "Technical specifications could not be validated. "
+                                "Check the source PDF.",
+                                "Scope of work could not be validated. Check the source PDF.",
+                            ])
+                        except ValueError as exc:
+                            logger.warning(
+                                "Combined specification/scope validation failed: %s",
+                                type(exc).__name__,
+                            )
+                            section_errors.extend([
+                                "Combined technical specification and scope extraction "
+                                "failed validation; separate retries were skipped.",
+                            ])
+                    elif has_specs:
+                        _update(76, "LLM extracting technical specifications...")
+                        try:
+                            llm_specs = extract_specifications(spec_chunks, topic)
+                        except (TimeoutError, ValueError) as exc:
+                            logger.warning("Specification validation failed: %s", exc)
+                            section_errors.append(
+                                "Technical specifications could not be validated. "
+                                "Check the source PDF."
+                            )
+                    elif has_scope:
+                        _update(86, "LLM extracting scope of work...")
+                        try:
+                            llm_scope = extract_scope_of_work(scope_chunks, topic)
+                        except (TimeoutError, ValueError) as exc:
+                            logger.warning("Scope validation failed: %s", exc)
+                            section_errors.append(
+                                "Scope of work could not be validated. Check the source PDF."
+                            )
             stage_latencies["extraction"] = time.time() - t0
+            selected_source_ids = sorted({
+                hit["chunk"].chunk_id
+                for hit in [*procurement_chunks, *spec_chunks, *scope_chunks]
+            })
+            llm_calls = llm_telemetry["calls"]
+            token_counts_available = bool(llm_calls) and all(
+                call["prompt_tokens"] is not None
+                and call["completion_tokens"] is not None
+                for call in llm_calls
+            )
+            inference_plan = {
+                "coverage": coverage,
+                "decisions": _build_inference_plan(coverage, len(table_specs)),
+                "compact_notice": compact_notice,
+                "requested_sections": [
+                    section
+                    for section, hits in (
+                        ("procurement", procurement_chunks),
+                        ("specifications", spec_chunks),
+                        ("scope", scope_chunks),
+                    )
+                    if hits
+                ],
+                "selected_source_ids": selected_source_ids,
+                "generation_call_count": len(llm_calls),
+            }
+            llm_telemetry_summary = {
+                "backend": llm_telemetry["backend"],
+                "calls": llm_calls,
+                "prompt_tokens": (
+                    sum(call["prompt_tokens"] for call in llm_calls)
+                    if token_counts_available else None
+                ),
+                "completion_tokens": (
+                    sum(call["completion_tokens"] for call in llm_calls)
+                    if token_counts_available else None
+                ),
+                "native_token_counts_available": token_counts_available,
+            }
 
             all_specs = table_specs + llm_specs
             logger.info(
@@ -305,18 +647,61 @@ class TenderExtractionPipeline:
             logger.info("[6/6] Validating and grounding ...")
 
             raw_result = {
-                "technical_specifications": all_specs,
+                "technical_specifications": llm_specs,
                 "scope_of_work": llm_scope,
                 **llm_proc,
             }
 
             all_source_chunks = spec_chunks + scope_chunks + procurement_chunks
-            validated = validate_extractions(raw_result, all_source_chunks)
+            validated = validate_extractions(
+                raw_result,
+                all_source_chunks,
+                require_selected_chunk_id=True,
+            )
 
-            result_model = validate_schema(validated)
+            from tender_extraction.evidence import reconcile_pdf
+
+            result_model = reconcile_pdf(validate_schema(validated), pages, file_path)
+            if table_specs:
+                result_model.technical_specifications = _merge_specs(
+                    table_specs, result_model.technical_specifications
+                )
+            for note in validated.get("review_notes", []):
+                if note not in result_model.review_notes:
+                    result_model.review_notes.append(note)
+            if section_errors:
+                result_model.review_notes.extend(section_errors)
+            if procurement_error:
+                if not result_model.evidence:
+                    raise procurement_error
+                result_model.review_notes.append(
+                    "AI procurement extraction failed validation. Only detected PDF rows are shown for bid terms."
+                )
+            if getattr(self._retriever, "lexical_only", False) is True:
+                result_model.review_notes.append(
+                    "Embedding weights unavailable. AI extraction used BM25 keyword retrieval only."
+                )
+            if selected_clauses:
+                result_model.review_notes.append(
+                    "Qwen selected excerpts from the Hindi notice. Verify their scope and any alternate clauses. "
+                    "Amounts and dates come from the PDF evidence."
+                )
             final_result = result_model.model_dump()
+            final_result["inference_plan"] = inference_plan
+            final_result["llm_telemetry"] = llm_telemetry_summary
+            if selected_clauses:
+                final_result["selected_clauses"] = selected_clauses
             stage_latencies["validation"] = time.time() - t0
             final_result["stage_latencies_seconds"] = stage_latencies
+            if (
+                section_errors
+                or procurement_error
+                or any(
+                    "citation" in str(note).lower()
+                    for note in validated.get("review_notes", [])
+                )
+            ):
+                final_result["incomplete_ai_sections"] = True
 
             logger.info("  Validation complete in %.1fs", time.time() - t0)
 
@@ -356,24 +741,31 @@ class TenderExtractionPipeline:
         """
         Run multiple retrieval queries and deduplicate by chunk_id.
         Different query phrasings hit different BM25 keyword matches.
+        Per-query reranking is disabled because results are fused by score below.
         """
         seen_ids = set()
         results = []
 
         for query in queries:
             if is_spec or mode == "spec":
-                hits = self._retriever.retrieve_spec_chunks(query, top_k=top_k)
+                hits = self._retriever.retrieve_spec_chunks(
+                    query, top_k=top_k, rerank=False
+                )
             elif mode == "scope":
-                hits = self._retriever.retrieve_scope_chunks(query, top_k=top_k)
+                hits = self._retriever.retrieve_scope_chunks(
+                    query, top_k=top_k, rerank=False
+                )
             else:
-                hits = self._retriever.retrieve(query, top_k=top_k)
+                hits = self._retriever.retrieve(
+                    query, top_k=top_k, rerank=False
+                )
             for hit in hits:
-                cid = hit["chunk"].chunk_id
-                if cid not in seen_ids:
-                    seen_ids.add(cid)
+                chunk_id = hit["chunk"].chunk_id
+                if chunk_id not in seen_ids:
+                    seen_ids.add(chunk_id)
                     results.append(hit)
 
-        results.sort(key=lambda x: x["score"], reverse=True)
+        results.sort(key=lambda hit: hit["score"], reverse=True)
         return results[:top_k]
 
 

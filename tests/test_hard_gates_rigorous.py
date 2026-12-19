@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from tender_extraction.scoring import evaluate_hard_gates
+from tender_extraction.schemas import EMDAndExemptions, ExtractionResult
+from tender_extraction.scoring import evaluate_hard_gates, score_tender_match
 
 
 def _profile(**overrides):
@@ -167,14 +168,42 @@ def test_emd_missing_amount_and_currency_mismatch_are_conditional():
     assert _gate(evaluate_hard_gates(_profile(), mismatch), "EMD Capacity")["status"] == "CONDITIONAL"
 
 
-def test_emd_not_required_passes_even_if_amount_is_present():
+def test_conflicting_emd_amount_and_requirement_need_review():
     tender = _tender(emd_and_exemptions={
         "emd_required": False,
         "emd_amount": 10000,
         "currency": "INR",
     })
 
-    assert _gate(evaluate_hard_gates(_profile(max_emd_capacity=0), tender), "EMD Capacity")["status"] == "PASS"
+    assert _gate(evaluate_hard_gates(_profile(max_emd_capacity=0), tender), "EMD Capacity")["status"] == "CONDITIONAL"
+
+
+def test_empty_extraction_withholds_match_score(monkeypatch):
+    def unexpected_scoring(*args):
+        pytest.fail("Incomplete eligibility should not invoke the strategic model")
+
+    monkeypatch.setattr("tender_extraction.scoring._run_llm_scoring", unexpected_scoring)
+    score = score_tender_match(_profile(), ExtractionResult())
+    assert score["eligibility_status"] == "CONDITIONAL"
+    assert score["hard_gates_passed"] is False
+    assert score["match_score"] is None
+    assert all(gate["status"] == "CONDITIONAL" for gate in score["gate_results"])
+
+
+@pytest.mark.parametrize(("emd", "status"), [
+    (EMDAndExemptions().model_dump(), "CONDITIONAL"),
+    ({"emd_required": False}, "CONDITIONAL"),  # older results defaulted to false
+    ({"emd_required": False, "source": {"exact_text": "EMD is not required."}}, "PASS"),
+])
+def test_unstated_and_explicit_no_deposit_terms(emd, status):
+    result = evaluate_hard_gates(_profile(), _tender(emd_and_exemptions=emd))
+    assert _gate(result, "EMD Capacity")["status"] == status
+
+
+def test_missing_capacity_is_distinct_from_zero():
+    tender = _tender(emd_and_exemptions={"emd_required": True, "emd_amount": 20})
+    assert _gate(evaluate_hard_gates(_profile(max_emd_capacity=None), tender), "EMD Capacity")["status"] == "CONDITIONAL"
+    assert evaluate_hard_gates(_profile(max_emd_capacity=0), tender)["eligibility_status"] == "DISQUALIFIED"
 
 
 @pytest.mark.parametrize(
@@ -204,9 +233,10 @@ def test_jurisdiction_uses_exact_case_insensitive_state_match(
 )
 def test_bidder_exclusion_clause_match(exclusions, scope, expected_status):
     tender = _tender(scope_of_work={"summary": scope})
+    tender["eligibility_criteria"]["required_certifications"] = ["ISO 9001"]
 
     gate = _gate(
-        evaluate_hard_gates(_profile(exclusions=exclusions), tender),
+        evaluate_hard_gates(_profile(exclusions=exclusions, certifications=["ISO 9001"]), tender),
         "Certification / Exclusion",
     )
 

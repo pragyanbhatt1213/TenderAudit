@@ -21,14 +21,92 @@ LLM_PROVIDER_MODES = ("auto", "gemini", "openai", "local_gpu", "local_cpu", "loc
 _runtime_lock = threading.RLock()
 _session_api_keys: dict[str, str] = {}
 
+# ---------------------------------------------------------------------------
+# API-key validation
+# ---------------------------------------------------------------------------
+
+# Exact lowercase strings that are known placeholder / template values.
+# Matching is performed after stripping the raw value of outer whitespace and
+# surrounding quote characters, then lower-casing it.  We use exact-match
+# against this frozen set rather than substring search so that a real key
+# that *contains* one of these words is never accidentally rejected.
+_PLACEHOLDER_API_KEY_VALUES: frozenset[str] = frozenset({
+    "",
+    "your key",
+    "your_key",
+    "your api key",
+    "your_api_key",
+    "your-api-key",
+    "your_api_key_here",
+    "your-api-key-here",
+    "yourkey",
+    "yourapikey",
+    "replace me",
+    "replace_me",
+    "replaceme",
+    "changeme",
+    "change me",
+    "change_me",
+    "example",
+    "example_key",
+    "example-key",
+    "examplekey",
+    "test key",
+    "test_key",
+    "testkey",
+    "dummy",
+    "dummy_key",
+    "dummykey",
+    "null",
+    "none",
+    "undefined",
+    "insert key here",
+    "insert_key_here",
+    "<your key>",
+    "<your_key>",
+    "<api_key>",
+    "<apikey>",
+    "api_key",
+    "apikey",
+    "key",
+    "secret",
+    "token",
+    "placeholder",
+})
+
+
+def is_valid_api_key(value: Optional[str]) -> bool:
+    """Return True only when *value* looks like a real, non-placeholder key.
+
+    Rules applied in order:
+    1. ``None`` → invalid.
+    2. Strip outer ASCII whitespace and common surrounding quote characters
+       (single/double quotes that python-dotenv may leave on Windows .env
+       files written with ``KEY="value"`` syntax).
+    3. Empty after stripping → invalid.
+    4. Exact case-insensitive match against the known-placeholder set → invalid.
+    5. Everything else → valid.
+
+    This deliberately avoids broad substring matching so that a real API key
+    that happens to contain the word "test" or "example" is not rejected.
+    No credential value is logged at any point.
+    """
+    if value is None:
+        return False
+    # Strip surrounding whitespace then surrounding quote characters.
+    stripped = value.strip().strip("\"'")
+    if not stripped:
+        return False
+    return stripped.lower() not in _PLACEHOLDER_API_KEY_VALUES
+
 
 @dataclass
 class OCRConfig:
     """
     OCR and document rasterization settings.
-    Supports pluggable backends: paddle (default), unlimited_ocr, and tesseract.
+    Supports pluggable backends: paddle, unlimited_ocr, and tesseract (default).
     """
-    ocr_backend: str = os.getenv("OCR_BACKEND", "paddle")
+    ocr_backend: str = os.getenv("OCR_BACKEND", "tesseract")
     tesseract_cmd: str = os.getenv(
         "TESSERACT_CMD",
         r"C:\Program Files\Tesseract-OCR\tesseract.exe"
@@ -211,7 +289,12 @@ def configure_runtime(
     cloud_provider: Optional[str] = None,
     api_key: Optional[str] = None,
 ) -> None:
-    """Update the process-local inference selection and optional session key."""
+    """Update the process-local inference selection and optional session key.
+
+    If *api_key* is provided but fails ``is_valid_api_key`` the runtime mode
+    is still updated, but no session key is stored.  This prevents a caller
+    from accidentally locking in a placeholder credential.
+    """
     normalized_mode = mode.strip().lower()
     if normalized_mode not in LLM_PROVIDER_MODES:
         raise ValueError(f"Unsupported inference mode: {mode}")
@@ -226,8 +309,8 @@ def configure_runtime(
 
     with _runtime_lock:
         config.llm.provider = normalized_mode
-        if selected_cloud and api_key and api_key.strip():
-            _session_api_keys[selected_cloud] = api_key.strip()
+        if selected_cloud and api_key and is_valid_api_key(api_key):
+            _session_api_keys[selected_cloud] = api_key.strip().strip("\"'")
 
 
 def get_runtime_mode() -> str:
@@ -236,11 +319,30 @@ def get_runtime_mode() -> str:
 
 
 def get_runtime_api_key(provider: str) -> Optional[str]:
+    """Return the API key for *provider* only when it passes validation.
+
+    Session keys (set via ``configure_runtime``) take priority over environment
+    variables.  A key that is present but contains a known placeholder value is
+    treated as absent — the function returns ``None`` — so that automatic
+    provider selection never routes to a cloud backend with an invalid
+    credential.  No key value is ever logged or included in exception messages.
+
+    If the session key is a placeholder, the function falls through to check
+    the environment variable so that a valid env key is not silently ignored.
+    """
     if provider not in {"gemini", "openai"}:
         return None
     environment_key = "GEMINI_API_KEY" if provider == "gemini" else "OPENAI_API_KEY"
     with _runtime_lock:
-        return _session_api_keys.get(provider) or os.getenv(environment_key) or None
+        session_raw = _session_api_keys.get(provider)
+        env_raw = os.getenv(environment_key)
+
+    # Try session key first; fall through to env key if session key is invalid.
+    for raw in (session_raw, env_raw):
+        if is_valid_api_key(raw):
+            assert raw is not None  # is_valid_api_key guarantees this
+            return raw.strip().strip("\"'")
+    return None
 
 
 def has_runtime_api_key(provider: str) -> bool:

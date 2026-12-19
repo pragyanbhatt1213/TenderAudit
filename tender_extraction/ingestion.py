@@ -166,6 +166,11 @@ def _preprocess_image(img: Image.Image) -> Image.Image:
         return img_gray
 
 
+def recognize_image(img: Image.Image, *, page_number: int = 1, backend: Optional[BaseOCRBackend] = None) -> OCRPageResult:
+    """Common orientation, preprocessing and OCR path for uploads and scans."""
+    return (backend or get_ocr_backend()).extract_page(_preprocess_image(img), page_num=page_number)
+
+
 def _process_scanned_page(
     pdf_path: Path, page_number: int, backend: BaseOCRBackend
 ) -> OCRPageResult:
@@ -174,8 +179,18 @@ def _process_scanned_page(
     if img is None:
         return OCRPageResult(text="", tables=[], layout_blocks=[])
 
-    prep_img = _preprocess_image(img)
-    return backend.extract_page(prep_img, page_num=page_number)
+    from .hindi import needs_schedule_retry
+
+    result = recognize_image(img, page_number=page_number, backend=backend)
+    # One independent pass on noisy schedule pages only. Keep the first transcript.
+    if result.engine == "tesseract" and needs_schedule_retry(result.text):
+        try:
+            retry_image = _render_pdf_page_image(pdf_path, page_number, dpi=300)
+            if retry_image is not None:
+                result.schedule_retry = backend.extract_page(retry_image, page_num=page_number).text
+        except Exception:
+            logger.warning("Schedule OCR retry failed on page %s", page_number, exc_info=True)
+    return result
 
 
 def _process_hybrid_page(
@@ -210,8 +225,7 @@ def _process_hybrid_page(
             min(rendered_page.width, x1),
             min(rendered_page.height, y1),
         ))
-        prep_crop = _preprocess_image(crop)
-        crop_res = backend.extract_page(prep_crop, page_num=page_number)
+        crop_res = recognize_image(crop, page_number=page_number, backend=backend)
         if crop_res.text.strip():
             crop_texts.append((float(y0), crop_res.text.strip()))
         crop_tables.extend(crop_res.tables)
@@ -275,7 +289,7 @@ def _ingest_pdf(path: Path) -> List[Dict[str, Any]]:
             selectable_chars = len(native_text)
 
             page_area = max(1.0, float(page.rect.get_area()))
-            image_infos = page.get_image_info(xrefs=True)
+            image_infos = page.get_image_info(xrefs=False)
             image_bboxes: List[List[float]] = []
             total_image_area = 0.0
 
@@ -371,6 +385,9 @@ def _ingest_pdf(path: Path) -> List[Dict[str, Any]]:
                     "headings": pm["headings"],
                     "page_mode": mode,
                     "ocr_tables": res.tables,
+                    "ocr_engine": res.engine,
+                    "schedule_retry": res.schedule_retry,
+                    "ocr_layout": res.layout_blocks,
                 })
             else:  # HYBRID
                 merged_text, hybrid_tables = _process_hybrid_page(
@@ -426,6 +443,8 @@ def _ingest_pdf_pdfplumber_fallback(path: Path) -> List[Dict[str, Any]]:
                         "headings": [],
                         "page_mode": "SCANNED_OR_PHOTO",
                         "ocr_tables": res.tables,
+                        "ocr_engine": res.engine,
+                        "ocr_layout": res.layout_blocks,
                     })
                 else:
                     raw_pages.append({
@@ -470,9 +489,7 @@ def _ingest_image(path: Path) -> List[Dict[str, Any]]:
     backend = get_ocr_backend()
     try:
         with Image.open(str(path)) as raw_img:
-            transposed = ImageOps.exif_transpose(raw_img)
-            prep_img = _preprocess_image(transposed)
-            ocr_res = backend.extract_page(prep_img, page_num=1)
+            ocr_res = recognize_image(raw_img, backend=backend)
             logger.info("Ingested image: %s (%d chars via %s)", path.name, len(ocr_res.text), config.ocr.ocr_backend)
             return [{
                 "page": 1,
@@ -481,6 +498,8 @@ def _ingest_image(path: Path) -> List[Dict[str, Any]]:
                 "headings": [],
                 "page_mode": "SCANNED_OR_PHOTO",
                 "ocr_tables": ocr_res.tables,
+                "ocr_engine": ocr_res.engine,
+                "ocr_layout": ocr_res.layout_blocks,
             }]
     finally:
         release_shared_ocr_backend()

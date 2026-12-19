@@ -1,14 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
-import { XCircle, ArrowLeft, Download, Share2 } from 'lucide-react';
+import { XCircle, ArrowLeft, Download, Printer } from 'lucide-react';
 import SpecsTable from './SpecsTable';
 import ScopePanel from './ScopePanel';
 import ChatPanel from './ChatPanel';
 import ScorePanel from './ScorePanel';
 import CorrigendumDiffPanel from './CorrigendumDiffPanel';
+import EvidenceReview from './EvidenceReview';
 import ProcurementOverview from './ProcurementOverview';
 
 const api = axios.create({ baseURL: '/api' });
+
+function downloadResult(result, filename) {
+  const file = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = filename.replace(/\.[^.]+$/, '') + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
 
 function confidenceToNumber(raw) {
   if (typeof raw === 'number') {
@@ -53,6 +63,7 @@ function normalizeSpecs(items) {
         page: spec?.source?.page || 0,
         clause: spec?.source?.clause || 'NOT_FOUND',
         exact_text: spec?.source?.exact_text || 'NOT_FOUND',
+        bbox: spec?.source?.bbox,
       },
     };
   });
@@ -170,6 +181,10 @@ export default function ResultViewer({ job, profile, onProfileUpdated, onBack })
   if (error) return <div className="empty-state" style={{ color: 'var(--status-red)' }}>{error}</div>;
   if (!result) return <div className="empty-state">No result payload found.</div>;
 
+  const tabs = job.quick ? [['overview', 'Bid review']] : [
+    ['overview', 'Bid review'], ['specs', 'Specifications'], ['scope', 'Scope of work'],
+    ['qa', 'Ask document'], ['match', 'Match score'], ['corrigendum', 'Amendments'],
+  ];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       <div className="result-header" style={{ padding: '32px 40px', background: 'var(--surface-card)', borderBottom: '1px solid var(--hairline)' }}>
@@ -180,7 +195,7 @@ export default function ResultViewer({ job, profile, onProfileUpdated, onBack })
            <div className="result-title">
              <h2 style={{ fontSize: '28px', fontWeight: 300, marginBottom: '4px', letterSpacing: '-0.02em' }}>{job.filename}</h2>
              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="badge done">Analysis Complete</span>
+                <span className="badge done">{job.quick ? 'Quick review' : 'Analysis complete'}</span>
                 <span style={{ fontSize: '12px', color: 'var(--text-muted-soft)' }}>
                   Analyzed {new Date(job.created_at * 1000).toLocaleDateString()}
                 </span>
@@ -189,7 +204,7 @@ export default function ResultViewer({ job, profile, onProfileUpdated, onBack })
         </div>
         
         <div style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
-          <div className="result-stats">
+          {!job.quick && <div className="result-stats">
             <div className="result-stats-item">
               <span>Specifications</span>
               <strong>{specs.length}</strong>
@@ -198,40 +213,27 @@ export default function ResultViewer({ job, profile, onProfileUpdated, onBack })
               <span>Deliverables</span>
               <strong>{scope.deliverables.length}</strong>
             </div>
-          </div>
+          </div>}
           <div className="v-divider"></div>
           <div style={{ display: 'flex', gap: '8px' }}>
-             <button className="icon-btn" title="Download JSON"><Download size={18} /></button>
-             <button className="icon-btn" title="Share Analysis"><Share2 size={18} /></button>
+             <button className="icon-btn" title="Download JSON" onClick={() => downloadResult(result, job.filename)}><Download size={18} /></button>
+             <button className="icon-btn" title="Print bid brief" onClick={() => window.print()}><Printer size={18} /></button>
           </div>
         </div>
       </div>
 
-      <div className="tabs">
-        <div className={`tab ${activeTab === 'overview' ? 'active' : ''}`} onClick={() => setActiveTab('overview')}>
-          Overview &amp; Terms
-        </div>
-        <div className={`tab ${activeTab === 'specs' ? 'active' : ''}`} onClick={() => setActiveTab('specs')}>
-          Specifications
-        </div>
-        <div className={`tab ${activeTab === 'scope' ? 'active' : ''}`} onClick={() => setActiveTab('scope')}>
-          Scope of Work
-        </div>
-        <div className={`tab ${activeTab === 'qa' ? 'active' : ''}`} onClick={() => setActiveTab('qa')}>
-          Ask Document
-        </div>
-        <div className={`tab ${activeTab === 'match' ? 'active' : ''}`} onClick={() => setActiveTab('match')}>
-          Match Score
-        </div>
-        <div className={`tab ${activeTab === 'corrigendum' ? 'active' : ''}`} onClick={() => setActiveTab('corrigendum')}>
-          Amendments
-        </div>
-      </div>
+      {!job.quick && <div className="tabs">
+        {tabs.map(([id, title]) => <button key={id} className={activeTab === id ? 'tab active' : 'tab'}
+          aria-pressed={activeTab === id} onClick={() => setActiveTab(id)}>{title}</button>)}
+      </div>}
 
       <div style={{ flex: 1, overflow: 'hidden', background: 'var(--canvas)', position: 'relative' }}>
         <div style={{ display: activeTab === 'overview' ? 'block' : 'none', height: '100%', overflow: 'auto' }}>
-          <ProcurementOverview result={result} scope={scope} jobId={jobId} />
+          {result.evidence?.length > 0 && <EvidenceReview key={jobId} job={job} result={result} />}
+          {!job.quick && <ProcurementOverview result={result} scope={scope} jobId={jobId} profile={profile}
+            filename={job.filename} evaluation={profile?.profile_hash && job.match_data?.profile_hash === profile.profile_hash ? job.match_data : null} />}
         </div>
+        {!job.quick && <>
         <div style={{ display: activeTab === 'specs' ? 'block' : 'none', height: '100%', overflow: 'auto' }}>
           <SpecsTable specs={specs} jobId={jobId} />
         </div>
@@ -256,6 +258,7 @@ export default function ResultViewer({ job, profile, onProfileUpdated, onBack })
         <div style={{ display: activeTab === 'corrigendum' ? 'block' : 'none', height: '100%', overflow: 'auto' }}>
           <CorrigendumDiffPanel jobId={jobId} />
         </div>
+        </>}
       </div>
     </div>
   );

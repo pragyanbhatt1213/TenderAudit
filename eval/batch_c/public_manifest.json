@@ -1,0 +1,102 @@
+{
+  "H05": {
+    "sha256": "bcc456872b2c81dbdbdb6319fe7d662977fe7261f88ea1516fba26c2b9131f9e",
+    "source": "https://cdn.s3waas.gov.in/s300ac8ed3b4327bdd4ebbebcb2ba10a00/uploads/2026/12/17962834165173.pdf",
+    "split": "test"
+  },
+  "H07": {
+    "sha256": "95b28423c81d51cfb5990f44c7f752ab63b8dd25a8f3e8342185310c02b77a45",
+    "source": "https://nitc.ac.in/imgserver/uploads/attachments/corrigendum-servers-v2-gem-bid-number-gem2026b8118248_bf9267b6-1db2-4c42-905d-f9fcc3b9e180_0.pdf",
+    "split": "test"
+  },
+  "H14": {
+    "sha256": "6dba72b22d879c37a5f13658043d05e2ac2e0eb91fb935c9248a08c7b155ef33",
+    "source": "https://cdn.s3waas.gov.in/s300ac8ed3b4327bdd4ebbebcb2ba10a00/uploads/2026/10/17919797588032.pdf",
+    "split": "test"
+  },
+  "H15": {
+    "sha256": "7721148bebdfcd8002e833cabde17897d3a9e62abdedc8c8edde3151d70b179c",
+    "source": "https://cdn.s3waas.gov.in/s300ac8ed3b4327bdd4ebbebcb2ba10a00/uploads/2026/08/17859300531543.pdf",
+    "split": "test"
+  },
+  "H17": {
+    "sha256": "6caa366630d97ca81fd03fef64133d4939eaa8ab628701fe5b4caf6f036eb579",
+    "source": "https://cdn.s3waas.gov.in/s300ac8ed3b4327bdd4ebbebcb2ba10a00/uploads/2026/09/17884159393575.pdf",
+    "split": "test"
+  },
+  "H18": {
+    "sha256": "dfbf3d91b84973696159664ab83675be5a8c9884323171a1a23276227f627793",
+    "source": "https://cdnbbsr.s3waas.gov.in/s371e09b16e21f7b6919bbfc43f6a5b2f0/uploads/2026/12/20261201278466370.pdf",
+    "split": "test"
+  },
+  "H19": {
+    "sha256": "dcc5fdb95890ac3ef59c0350475d7377f348d9b565c676231d1977f17edd5647",
+    "source": "https://cdnbbsr.s3waas.gov.in/s39a806fdb0e5a5e6f973bfe985cae67a2/uploads/2026/04/202604021404485412.pdf",
+    "split": "test"
+  },
+  "H20": {
+    "sha256": "cb7f9ba533c1175304f3b4a132972bacca80c495c6b5f1653d4a51dd37a666eb",
+    "source": "https://cdnbbsr.s3waas.gov.in/s36ee69d3769e832ec77c9584e0b7ba112/uploads/2026/11/20261126699490644.pdf",
+    "split": "test"
+  },
+  "H21": {
+    "sha256": "617ecdc55153b57794cb43006e5995ea98eada24a066342e30eb0e427b994600",
+    "source": "https://cdnbbsr.s3waas.gov.in/s371e09b16e21f7b6919bbfc43f6a5b2f0/uploads/2026/04/202604101028360095.pdf",
+    "split": "test"
+  },
+  "H22": {
+    "sha256": "a388083bc6b3f6f5cdf818a89f3f98a1d1969dec64ac9ed4b7f66cb2f2bffcea",
+    "source": "https://cdnbbsr.s3waas.gov.in/s371e09b16e21f7b6919bbfc43f6a5b2f0/uploads/2026/12/20261204291288716.pdf",
+    "split": "test"
+  },
+  "H23": {
+    "sha256": "a8c23cc7205a2542573094612d47973361936b1cbcf6c672d58f1083883ed1e7",
+    "source": "https://cdnbbsr.s3waas.gov.in/s371e09b16e21f7b6919bbfc43f6a5b2f0/uploads/2026/04/202604061419819076.pdf",
+    "split": "reserve"
+  },
+  "H25": {
+    "sha256": "0dc9658f4f786b27422065928c14b47ccffe0b44ab413e45158b6fb8baef7c24",
+    "source": "https://ucil.gov.in/public/uploads/open_tender_enquiry/open_tender_enquiry_2026-01-05-14-09-01.pdf",
+    "split": "reserve"
+  },
+  "H26": {
+    "sha256": "eee5f570f1bde79241c9740ea28231ef9ca6d483392abdf785d5c6f60a2defd5",
+    "source": "https://www.bis.gov.in/wp-content/uploads/2025/12/GeM-Bidding-8644185.pdf",
+    "split": "reserve"
+  },
+  "H27": {
+    "sha256": "309694a1b767c28890e040791688b4be170fa5fcbf76d5275eb781201bf7af83",
+    "source": "https://www.sebi.gov.in/sebi_data/tenderfiles/dec-2025/1766721563959.pdf",
+    "split": "reserve"
+  },
+  "H28": {
+    "sha256": "ed2c9c8cb04763d15817db0e55c4462c33d9f7a86d9c0023790a7f4fa3b4b1f7",
+    "source": "https://ucil.gov.in/public/uploads/open_tender_enquiry/open_tender_enquiry_2026-01-05-14-21-34.pdf",
+    "split": "reserve"
+  },
+  "H29": {
+    "sha256": "c5dd20ff0459d3810272652ca710155dc94b230cb26c4e2770c8a36b6501d433",
+    "source": "https://neriwalm.gov.in/pdftender/Bid_2312.pdf",
+    "split": "reserve"
+  },
+  "H31": {
+    "sha256": "0bfe82160ff3fffb9ab4f6d44ad54ad78f7f16aab17ee7c2ffca7e1fc9e72418",
+    "source": "https://srfti.ac.in/wp-content/uploads/2026/04/GeM-Bidding-9211683.pdf",
+    "split": "reserve"
+  },
+  "H34": {
+    "sha256": "aab5740d7aff738fb1bdd9ba01042c7ece830c1ccaef1e7d3ee09cb7ea2037fb",
+    "source": "https://iitism.ac.in/storage/TenderDocuments/TenderDoc_6ad062f7f3f95.pdf",
+    "split": "reserve"
+  },
+  "H35": {
+    "sha256": "1d820641567616e9970f2b2ca77a9be214a1b09c35e525c064680780fe2531ba",
+    "source": "https://www.iitk.ac.in/data/tender/file/GeM-Bidding-8770355-29-12-25.pdf",
+    "split": "reserve"
+  },
+  "H38": {
+    "sha256": "f5c5b81193b512b4ba4a1d95d95554da85d7e8ddc64128bf15ad463f25ee04db",
+    "source": "https://ipindia.gov.in/storage/uploads/tenders/GeM_Bidding_10120446.pdf",
+    "split": "reserve"
+  }
+}
